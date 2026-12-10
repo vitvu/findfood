@@ -9,7 +9,8 @@ import TagChip from "@/components/TagChip";
 import Photo from "@/components/Photo";
 import ReviewItem from "@/components/ReviewItem";
 import { formatDistance, formatPriceLong } from "@/components/format";
-import { ArrowLeft, ExternalLink, PenLine } from "lucide-react";
+import { ArrowLeft, ExternalLink, PenLine, Phone } from "lucide-react";
+import { photoSrc } from "@/components/format";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 
@@ -34,6 +35,15 @@ export default function RestaurantPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <section className="animate-fade-up glass overflow-hidden rounded-panel">
           <Photo photo={r.photo_url} name={r.name} cuisine={r.cuisine} w={1200} className="h-72 w-full" />
+          {!!r.photos && r.photos.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto px-6 pt-4" data-testid="photo-strip">
+              {r.photos.slice(1, 6).map((u, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={u} src={photoSrc(u, 320)!} alt={`${r.name} ${i + 2}`} loading="lazy"
+                  className="animate-fade-up h-24 w-32 shrink-0 rounded-card object-cover" style={{ animationDelay: `${i * 50}ms` }} />
+              ))}
+            </div>
+          )}
           <div className="space-y-5 p-6">
             <div>
               <h1 className="text-title font-bold tracking-tight" data-testid="restaurant-name">{r.name}</h1>
@@ -42,6 +52,11 @@ export default function RestaurantPage() {
                 <span className="text-secondary">{formatDistance(r.distance_m)} từ trường</span>
                 {r.open_now != null && <span className={r.open_now ? "text-success" : "text-danger"}> · {r.open_now ? "Đang mở" : "Đã đóng"}</span>}
               </p>
+              {r.phone && (
+                <a href={`tel:${r.phone.replace(/\s/g, "")}`} className="mt-1 inline-flex items-center gap-1.5 text-body text-primary hover:underline">
+                  <Phone className="size-4" />{r.phone}
+                </a>
+              )}
             </div>
             <RatingPair r={r} size="lg" />
             <div className="rounded-card bg-primary-soft p-4">
@@ -49,7 +64,9 @@ export default function RestaurantPage() {
               <div className="text-section font-bold text-primary" data-testid="avg-price">
                 {r.avg_price_paid == null ? "Chưa có giá" : `~${formatPriceLong(r.avg_price_paid)}`}
               </div>
-              <div className="text-caption text-secondary">do sinh viên nhập khi viết review</div>
+              <div className="text-caption text-secondary">
+                do sinh viên nhập khi viết review{r.price_text ? ` · Google Maps: ${r.price_text}` : ""}
+              </div>
             </div>
             {r.tags.length > 0 && <div className="flex flex-wrap gap-2">{r.tags.map((t) => <TagChip key={t} slug={t} />)}</div>}
 

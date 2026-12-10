@@ -16,7 +16,8 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "copy-map-worker": "node -e \"const f=require('fs');f.mkdirSync('public',{recursive:true});f.copyFileSync('node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs','public/maplibre-gl-worker.mjs')\"",
     "predev": "npm run copy-map-worker",
-    "prebuild": "npm run copy-map-worker"
+    "prebuild": "npm run copy-map-worker",
+    "import:gmaps": "tsx --env-file=.env.local scripts/import-gmaps.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",

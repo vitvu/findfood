@@ -27,7 +27,10 @@ export function formatDate(iso: string): string {
 }
 
 export function photoSrc(photo: string | null, w = 400): string | null {
-  return photo ? `/api/photo?name=${encodeURIComponent(photo)}&w=${w}` : null;
+  if (!photo) return null;
+  // Ảnh cào từ Google Maps: URL googleusercontent, đổi kích thước qua đuôi "=w..-h.."
+  if (/^https?:\/\//.test(photo)) return photo.replace(/=w\d+-h\d+[^/]*$/, `=w${w}-h${Math.round(w * 0.75)}-k-no`);
+  return `/api/photo?name=${encodeURIComponent(photo)}&w=${w}`;
 }
 
 // Loại món từ OpenStreetMap (cuisine có thể "a;b"). Lấy cái đầu tiên biết được. Icon ở components/icons.tsx.
@@ -49,6 +52,18 @@ export function cuisineInfo(cuisine: string | null | undefined): { kind: Cuisine
     const k = raw.trim().toLowerCase();
     if (CUISINES[k]) return { kind: CUISINES[k][0], label: CUISINES[k][1] };
     if (/lẩu|nướng|nhậu/i.test(raw)) return { kind: "grill", label: "Lẩu, nướng" };
+  }
+  // Loại quán tiếng Việt từ Google Maps: giữ nguyên nhãn, chọn icon theo từ khoá
+  const vi = (cuisine ?? "").trim();
+  if (vi) {
+    const rules: [RegExp, CuisineKind][] = [
+      [/cà phê|cafe|coffee/i, "coffee"], [/trà sữa/i, "bubble-tea"], [/trà/i, "tea"], [/kem/i, "ice-cream"],
+      [/pizza/i, "pizza"], [/burger|hamburger|đồ ăn nhanh/i, "burger"], [/bánh mì|sandwich/i, "sandwich"],
+      [/gà/i, "chicken"], [/hải sản|cá|ốc/i, "seafood"], [/bít tết|steak|bò/i, "steak"], [/lẩu|nướng|bbq|nhậu/i, "grill"],
+      [/nhật|hàn|thái|trung|sushi/i, "asian"], [/bánh|ăn sáng/i, "breakfast"], [/phở|bún|mì|miến|cơm|việt|quán ăn/i, "noodle"],
+    ];
+    const hit = rules.find(([re]) => re.test(vi));
+    return { kind: hit ? hit[1] : "other", label: vi.length <= 28 ? vi : null };
   }
   return { kind: "other", label: null };
 }
