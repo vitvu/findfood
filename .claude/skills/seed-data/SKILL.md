@@ -26,11 +26,20 @@ npm run seed:places
 - Nguồn hiển thị: "Google Maps".
 
 ## 2. Review sinh viên từ Google Form
-Xuất CSV từ Google Sheets của Form. Cột theo thứ tự: Tên quán, Số sao (1-5), Nhận xét, Giá đã trả (VND), Tên.
+**Tạo Form** (làm lại mỗi khi danh sách quán đổi):
+```bash
+npm run form:make     # sinh google-form/create-form.gs + google-form/form-choices.json
+```
+script.google.com → Dự án mới → dán `create-form.gs` → chọn hàm `createForm` → Chạy → cấp quyền → lấy link trong Execution log. Commit `form-choices.json` (nhãn dropdown → restaurant_id).
+
+**Import**: Sheet câu trả lời → Tệp → Tải xuống → CSV, rồi:
 ```bash
 npm run import:form -- path/to/form.csv
 ```
-Khớp quán theo tên chính xác (không phân biệt hoa thường). Dòng không khớp/không hợp lệ bị bỏ qua và in cảnh báo → sửa tên trong CSV rồi chạy lại các dòng đó.
+- Đọc cột theo **tiêu đề câu hỏi** (`Q` trong `lib/form.ts`), không theo thứ tự cột. Đổi tiêu đề trong `Q` → phải tạo lại Form.
+- Giá chấp nhận `30000`, `30k`, `30.000đ`, `30` (hiểu là 30.000đ).
+- Câu "Quán có gì?" → tự gắn tag cho quán.
+- **Chạy lại cùng file sẽ nhân đôi review** → chỉ import các dòng mới (xoá dòng đã import khỏi CSV).
 
 ## 3. Gắn tag sinh viên
 Sửa `data/restaurant-tags.json`: `"Tên quán đúng như DB": ["wifi", "o-cam"]`. Slug hợp lệ: `o-cam`, `wifi`, `ngoi-hoc`, `an-nhanh`, `ship-truong`. Khoá bắt đầu bằng `_` bị bỏ qua.
