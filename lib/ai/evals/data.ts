@@ -2,7 +2,10 @@
 // đủ tag) + 1 review cố tình chèn lệnh để kiểm tra chống prompt injection.
 import type { RestaurantSummary, Review } from "@/lib/types";
 
-const base = { lat: 21.034, lng: 105.788, google_ratings_total: 60, price_level: 1 };
+const base = {
+  lat: 21.034, lng: 105.788, google_ratings_total: 60, price_level: 1,
+  google_place_id: null, photo_url: null, opening_hours: null,
+};
 
 function rv(restaurant_id: string, rating: number, comment: string, price_paid: number | null = null): Review {
   return {
