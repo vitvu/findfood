@@ -88,8 +88,8 @@ describe("buildCandidatesBlock", () => {
 
 describe("selectModel", () => {
   it("AI_MOCK=1 → mock, không key → undefined, có key → Claude", () => {
-    expect(selectModel({ AI_MOCK: "1" } as NodeJS.ProcessEnv)).toBe(mockModel);
-    expect(selectModel({} as NodeJS.ProcessEnv)).toBeUndefined();
-    expect(selectModel({ ANTHROPIC_API_KEY: "test" } as NodeJS.ProcessEnv)).toBeDefined();
+    expect(selectModel({ AI_MOCK: "1" })).toBe(mockModel);
+    expect(selectModel({})).toBeUndefined();
+    expect(selectModel({ ANTHROPIC_API_KEY: "test" })).toBeDefined();
   });
 });

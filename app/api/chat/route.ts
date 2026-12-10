@@ -11,6 +11,12 @@ import { selectModel } from "@/lib/ai/select-model";
 const source: RestaurantSource = mockSource;
 const model = selectModel();
 
+/** Kiểm tra sống (Playwright/CI chờ endpoint này). Không lộ key, chỉ báo chế độ. */
+export function GET() {
+  const mode = process.env.AI_MOCK === "1" ? "mock" : model ? "claude" : "rules";
+  return Response.json({ status: "ok", mode });
+}
+
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (!allowRequest(ip)) {
