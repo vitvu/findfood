@@ -11,7 +11,8 @@
     "seed:osm": "tsx --env-file=.env.local scripts/seed-osm.ts",
     "typecheck": "tsc --noEmit",
     "start": "next start",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "eval:chat": "vitest run --config vitest.eval.config.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2",
