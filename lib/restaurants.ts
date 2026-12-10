@@ -5,8 +5,8 @@ import type {
   Review,
 } from "./types";
 
-// Greenwich Hà Nội, Golden Park, 2 Phạm Văn Bạch (toạ độ xấp xỉ — kiểm tra lại trên Google Maps)
-export const SCHOOL = { lat: 21.0338, lng: 105.7878 };
+// Greenwich Hà Nội, toà Golden Park, 2 Phạm Văn Bạch (theo OpenStreetMap: "Golden Park Cầu Giấy")
+export const SCHOOL = { lat: 21.024114, lng: 105.79026 };
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
