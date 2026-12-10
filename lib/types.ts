@@ -19,6 +19,7 @@ export interface OpeningPeriod {
 export interface Restaurant {
   id: string;
   google_place_id: string | null;
+  osm_id?: string | null;
   name: string;
   address: string | null;
   lat: number;
@@ -27,6 +28,7 @@ export interface Restaurant {
   google_rating: number | null;
   google_ratings_total: number | null;
   price_level: number | null;
+  cuisine?: string | null;
   opening_hours: { periods: OpeningPeriod[] } | null;
   reviews?: Review[];
   tags?: string[]; // slug

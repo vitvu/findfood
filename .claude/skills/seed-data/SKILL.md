@@ -6,10 +6,18 @@ description: Nạp và kiểm tra dữ liệu Supabase cho findfood — seed qu�
 # Nạp dữ liệu
 
 ## Điều kiện
-- Đã chạy `supabase/schema.sql` trên project Supabase của nhóm.
-- `.env.local` có `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_PLACES_API_KEY`. Không in key ra log hay chat.
+- Đã chạy `supabase/schema.sql` rồi `supabase/002_osm.sql` trên project Supabase của nhóm.
+- `.env.local` có `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Google key không cần). Không in key ra log hay chat.
 
-## 1. Quán từ Google Places
+## 1. Quán từ OpenStreetMap (nguồn chính)
+```bash
+npm run seed:osm
+```
+- Overpass API, miễn phí, không key. Upsert theo `osm_id`. Cần `supabase/002_osm.sql` đã chạy.
+- `overpass-api.de` chặn mạng nhóm → script thử các mirror trong `ENDPOINTS`.
+- Ghi nguồn "© OpenStreetMap contributors".
+
+### (Không dùng) Google Places
 ```bash
 npm run seed:places
 ```

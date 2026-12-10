@@ -74,6 +74,11 @@ describe("filterRestaurants", () => {
     expect(filterRestaurants(all, { q: "com rang" }).map((r) => r.id)).toEqual(["1"]);
     expect(filterRestaurants(all, { q: "lau" }).map((r) => r.id)).toEqual(["2"]);
   });
+  it("không khớp địa chỉ (tránh 'pho' khớp 'Phố'), có khớp cuisine", () => {
+    const a = rest({ id: "7", name: "Cafe A", address: "Phố Duy Tân" });
+    const b = rest({ id: "8", name: "Quán B", cuisine: "vietnamese;pho" });
+    expect(filterRestaurants([a, b], { q: "pho" }).map((r) => r.id)).toEqual(["8"]);
+  });
   it("lọc tag: phải có đủ mọi tag", () => {
     const a = rest({ id: "5", tags: ["wifi", "o-cam"] });
     const b = rest({ id: "6", tags: ["wifi"] });
