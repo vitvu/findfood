@@ -53,7 +53,7 @@ Mọi phép tính (điểm TB, giá TB, khoảng cách, đang mở, lọc) nằm
 ### Schema (`supabase/schema.sql`)
 | Bảng | Cột chính | Ghi chú |
 |---|---|---|
-| `restaurants` | `id` uuid, `google_place_id` unique, `name`, `address`, `lat`, `lng`, `photo_url`, `google_rating` (0–5), `google_ratings_total`, `price_level` (0–4), `opening_hours` jsonb, `data_source` (`google`/`osm`/`manual`) | `photo_url` hiện lưu *photo resource name* của Google (dạng `places/.../photos/...`), chưa phải URL ảnh. Ai cần hiển thị ảnh phải dựng URL qua Places Photo API. |
+| `restaurants` | `id` uuid, `google_place_id` unique, `name`, `address`, `lat`, `lng`, `photo_url`, `google_rating` (0–5), `google_ratings_total`, `price_level` (0–4), `opening_hours` jsonb, `data_source` (`google`/`osm`/`manual`) | `photo_url` hiện lưu *photo resource name* của Google (dạng `places/.../photos/...`), chưa phải URL ảnh. Hiển thị ảnh: `<img src={`/api/photo?name=${encodeURIComponent(photo_url)}&w=400`}>` — route redirect tới ảnh, key Places ở lại server. |
 | `reviews` | `id`, `restaurant_id` → restaurants, `source` (`google`/`student`), `author_name`, `rating` 1–5, `comment`, `price_paid` (VND, 0–2.000.000, có thể null), `created_at` | Review Google: tối đa 5/quán, được xoá và nạp lại mỗi lần seed. |
 | `tags` | `id`, `slug`, `label` | 5 tag có sẵn: `o-cam` Có ổ cắm · `wifi` Có wifi · `ngoi-hoc` Ngồi học được · `an-nhanh` Ăn nhanh <15 phút · `ship-truong` Ship tới trường |
 | `restaurant_tags` | `restaurant_id`, `tag_id` | Gắn tag cho quán. Gắn bằng `npm run seed:tags` từ `data/restaurant-tags.json` (tên quán → slug). |
@@ -105,6 +105,9 @@ Danh sách **không** kèm `reviews`. Lỗi: `500 { "error": "..." }`.
 
 #### `GET /api/restaurants/[id]`
 Cùng shape `RestaurantSummary` như trên nhưng **có** `reviews` (cả Google và sinh viên, phân biệt bằng `source`). `404 { "error": "Không tìm thấy quán" }` nếu không có.
+
+#### `GET /api/photo?name=<photo_url>&w=400`
+Redirect 307 tới ảnh Google (`w` 1–1600, mặc định 400, cache 1 giờ). `400` nếu `name` không đúng dạng `places/{id}/photos/{ref}` · `502` nếu Google lỗi. `photo_url = null` → UI hiện ảnh mặc định, không gọi route.
 
 #### `POST /api/reviews`
 ```json
