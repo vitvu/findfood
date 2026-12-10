@@ -78,7 +78,7 @@ Lưu ý: quán chưa có giá sinh viên nhập vẫn hiện khi lọc theo ngâ
 - Google Places API (Nearby Search): thông tin quán, rating, tối đa 5 review/quán. Hiển thị nguồn "Google Maps".
 - Google Form gửi sinh viên Greenwich: review và giá thực tế.
 - Review người dùng viết trong app.
-- Không scrape Foody, ShopeeFood hay Google Maps.
+- Được thu thập dữ liệu công khai từ Google Maps/Foody/ShopeeFood bằng trình duyệt (quyết định của trưởng nhóm, chỉ cho đồ án): quy mô nhỏ (quán trong ~1km), chạy chậm có nghỉ giữa các trang, chỉ lấy thông tin quán + điểm + giá + nội dung review, không lấy ảnh đại diện hay thông tin cá nhân người review (tên hiển thị rút gọn), luôn ghi nguồn theo từng bản ghi.
 
 ## Quy ước làm việc
 - Branch + Pull Request, commit theo dạng `feat:`, `fix:`, `test:`.

@@ -164,7 +164,7 @@ Seed chạy lại nhiều lần không trùng quán (upsert theo `google_place_i
 1. Key và secret chỉ ở `.env.local`, không commit, không in ra log. `SUPABASE_SERVICE_ROLE_KEY` chỉ dùng trong `scripts/` và code server, không bao giờ import vào code chạy ở trình duyệt.
 2. UI dùng design tokens từ `tailwind.config` / `DESIGN.md`, không hard-code màu hay cỡ chữ.
 3. Chatbot chỉ gợi ý quán có trong DB và luôn kèm giá. Không bịa quán, không bịa giá. Chưa có giá thì nói "chưa có giá thực tế".
-4. Dữ liệu OSM ghi nguồn "© OpenStreetMap contributors"; dữ liệu Google (nếu sau này dùng) ghi "Google Maps". Không scrape Foody, ShopeeFood, Google Maps.
+4. Dữ liệu OSM ghi nguồn "© OpenStreetMap contributors"; dữ liệu Google (nếu sau này dùng) ghi "Google Maps". Được thu thập dữ liệu công khai từ Google Maps/Foody/ShopeeFood bằng trình duyệt (quyết định của trưởng nhóm, chỉ cho đồ án): quy mô nhỏ (quán trong ~1km), chạy chậm có nghỉ giữa các trang, chỉ lấy thông tin quán + điểm + giá + nội dung review, không lấy ảnh đại diện hay thông tin cá nhân người review (tên hiển thị rút gọn), luôn ghi nguồn theo từng bản ghi.
 5. Test E2E mock AI, không gọi Claude API thật trong CI.
 6. Không xoá hay ghi đè dữ liệu trong Supabase của người khác mà chưa hỏi.
 
