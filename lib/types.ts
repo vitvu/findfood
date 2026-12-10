@@ -29,11 +29,11 @@ export interface Restaurant {
   google_ratings_total: number | null;
   price_level: number | null;
   cuisine?: string | null;
-  data_source?: "google" | "osm" | "manual" | "user";
-  added_by?: string | null; // tên người thêm, khi data_source = "user"
   opening_hours: { periods: OpeningPeriod[] } | null;
   reviews?: Review[];
   tags?: string[]; // slug
+  data_source?: "google" | "osm" | "manual" | "user";
+  added_by?: string | null; // tên người thêm, khi data_source = "user"
 }
 
 export interface RestaurantSummary extends Restaurant {
