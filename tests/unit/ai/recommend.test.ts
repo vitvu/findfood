@@ -92,4 +92,13 @@ describe("recommend (có model)", () => {
     expect(r.suggestions.length).toBeGreaterThan(0);
     expect(r.suggestions.every((s) => s.restaurant_id !== "fake")).toBe(true);
   });
+
+  it("model cố ý trả picks rỗng (câu ngoài lề) → không ép gợi ý quán", async () => {
+    const model: ChatModel = {
+      async pick() { return { reply: "Mình chỉ gợi ý quán ăn thôi nha.", picks: [] }; },
+    };
+    const r = await recommend({ message: "giải tích phân giúp mình" }, { source: mockSource, model });
+    expect(r.suggestions).toEqual([]);
+    expect(r.reply).toBe("Mình chỉ gợi ý quán ăn thôi nha.");
+  });
 });

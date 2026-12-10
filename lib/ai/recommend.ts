@@ -77,6 +77,11 @@ export async function recommend(req: ChatRequest, deps: RecommendDeps): Promise<
         relaxed,
       });
       const suggestions = validatePicks(out.picks, candidates);
+      // picks rỗng là model cố ý không gợi ý (vd. câu ngoài lề): giữ nguyên.
+      // Chỉ quay về luật khi model chọn quán nhưng không quán nào hợp lệ.
+      if (out.picks.length === 0) {
+        return { reply: out.reply, suggestions: [], filters_used: used, relaxed: false };
+      }
       if (suggestions.length) {
         return { reply: relaxNote + out.reply, suggestions, filters_used: used, relaxed };
       }
