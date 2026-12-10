@@ -1,0 +1,23 @@
+{
+  "name": "greenwich-an-gi",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "test": "vitest run",
+    "seed:places": "tsx --env-file=.env.local scripts/seed-places.ts",
+    "import:form": "tsx --env-file=.env.local scripts/import-form-reviews.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2",
+    "next": "latest",
+    "react": "latest",
+    "react-dom": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "tsx": "latest",
+    "typescript": "latest",
+    "vitest": "latest"
+  }
+}
