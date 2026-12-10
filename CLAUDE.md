@@ -156,12 +156,22 @@ Seed chạy lại nhiều lần không trùng quán (upsert theo `google_place_i
 5. Test E2E mock AI, không gọi Claude API thật trong CI.
 6. Không xoá hay ghi đè dữ liệu trong Supabase của người khác mà chưa hỏi.
 
-## Git flow
-- Không commit thẳng vào `main`. Mỗi việc một branch: `feat/<tên-ngắn>`, `fix/<tên-ngắn>`, `test/<tên-ngắn>`, kèm vai nếu cần (ví dụ `feat/b-filter-api`).
-- Commit theo dạng `feat: ...`, `fix: ...`, `test: ...`, `docs: ...`, `chore: ...`. Một commit làm một việc.
-- Mở Pull Request vào `main`, mô tả ngắn: làm gì, cách test, có đổi hợp đồng không. Ít nhất 1 người khác review rồi mới merge.
-- Trước khi bắt đầu việc mới: `git pull --rebase origin main`. Nếu conflict ở file của vai khác, dừng lại và hỏi, không tự chọn bên.
-- CI (lint, type-check, Vitest, Playwright) phải xanh trước khi merge.
+## Git flow (bắt buộc — tránh sửa đè nhau)
+1. **Mỗi chức năng một nhánh**, tạo từ `main` mới nhất:
+   ```bash
+   git checkout main && git pull
+   git checkout -b feat/<vai>-<tên>      # ví dụ feat/b-filter-api, feat/a-home-page, feat/c-chatbot
+   ```
+   Sửa lỗi: `fix/<vai>-<tên>`. Chỉ thêm test: `test/<vai>-<tên>`. Cấu hình/tài liệu: `chore/...`, `docs/...`.
+2. **Không commit hay push thẳng vào `main`.** Mọi thay đổi vào `main` qua Pull Request.
+3. **Chỉ sửa file thuộc vai mình** (bảng sở hữu ở trên). Cần sửa file của vai khác → PR riêng, tag chủ file review.
+4. **File dùng chung** (`package.json`, `package-lock.json`, `lib/types.ts`, `tsconfig.json`, `.env.example`, `CLAUDE.md`): báo nhóm trước, sửa ít dòng nhất có thể, không format lại cả file. Thêm thư viện → một PR riêng chỉ đổi `package.json` + lock.
+5. Commit dạng `feat: ...`, `fix: ...`, `test: ...`, `docs: ...`, `chore: ...`. Một commit làm một việc.
+6. **Trước khi mở PR và trước khi merge:** `git fetch && git rebase origin/main`, rồi `npm test` và `npx tsc --noEmit` phải xanh.
+7. **Điều kiện merge:** test + type-check xanh (CI khi đã có), ít nhất 1 người khác review, nhánh đã rebase lên `main` mới nhất. Merge xong xoá nhánh.
+8. **Conflict ở file của vai khác:** dừng, hỏi chủ file. Không tự chọn bên, không `--force` lên nhánh người khác.
+9. PR nhỏ (dưới ~300 dòng thay đổi). Mô tả PR: làm gì · cách test · có đổi hợp đồng (types/schema/API) không.
+10. Đổi hợp đồng (`lib/types.ts`, `supabase/schema.sql`, shape API) → ghi rõ trong PR và cập nhật mục "Backend chi tiết" của file này trong cùng PR.
 
 ## TDD
 Thêm logic: viết test fail trước, rồi code cho pass, rồi dọn. Logic thuần (điểm TB, giá TB, bộ lọc, validate) phải có unit test ở `tests/unit/`. Luồng người dùng chính có E2E: lọc → xem quán → viết review → chat.
@@ -177,7 +187,15 @@ npm run import:form -- file.csv   # B: import review từ Google Form
 ```
 
 ## Skills (`.claude/skills/`)
-`add-feature`, `create-component`, `write-test`, `seed-data`, `chatbot-prompt`. Dùng skill tương ứng khi làm đúng loại việc đó, và cập nhật skill nếu quy ước đổi.
+| Skill | Dùng khi |
+|---|---|
+| `add-feature` | Bắt đầu bất kỳ chức năng mới nào (nhánh → test → code → PR) |
+| `write-test` | Viết unit / API / E2E test |
+| `seed-data` | Nạp dữ liệu Places, import Google Form, gắn tag |
+| `create-component` | Tạo component UI (A) |
+| `chatbot-prompt` | Sửa prompt / logic chatbot (C) |
+
+Dùng skill tương ứng khi làm đúng loại việc đó; quy ước đổi thì cập nhật skill trong cùng PR.
 
 ## MCP (`.mcp.json`)
 Supabase, GitHub, Playwright, Context7. Dùng Context7 để tra tài liệu thư viện trước khi viết code dùng Next.js, Supabase, Tailwind, Playwright, Claude API.
