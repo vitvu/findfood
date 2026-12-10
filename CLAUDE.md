@@ -157,6 +157,7 @@ Seed chạy lại nhiều lần không trùng quán (upsert theo `google_place_i
 - Cột thêm (`supabase/002_osm.sql`): `osm_id` ("node/123"), `cuisine` (vd `vietnamese;noodle`, ~50% quán có).
 - Với quán OSM: `google_rating`, `google_ratings_total`, `price_level`, `photo_url` đều **null/0**. UI ẩn phần điểm Google và dùng ảnh mặc định; chỉ ~13% quán có giờ mở cửa (`open_now = null` với phần còn lại).
 - Điểm và giá **chỉ đến từ review sinh viên** (Google Form + app) → đây là giá trị chính của app.
+- **Google Form review**: tạo bằng `npm run form:make` (Apps Script trong `google-form/`). Dropdown quán dùng nhãn duy nhất (chi nhánh trùng tên kèm địa chỉ/khoảng cách), ánh xạ sang id ở `google-form/form-choices.json`. Câu trả lời có cả tag → import tự gắn tag.
 - **Bắt buộc ghi nguồn** ở footer/trang chi tiết: "Dữ liệu bản đồ © OpenStreetMap contributors" (giấy phép ODbL).
 - `scripts/seed-places.ts` và `/api/photo` (Google) giữ lại nhưng **không dùng** khi chưa có key.
 
@@ -196,8 +197,9 @@ npm test               # Vitest
 npx tsc --noEmit       # kiểm tra kiểu
 npm run seed:osm       # B: nạp quán từ OpenStreetMap (miễn phí)
 npm run seed:places    # (không dùng — cần Google key)
-npm run import:form -- file.csv   # B: import review từ Google Form
+npm run import:form -- file.csv   # B: import review + tag từ CSV câu trả lời Form
 npm run seed:tags      # B: gắn tag từ data/restaurant-tags.json
+npm run form:make      # B: sinh Apps Script tạo Google Form review (google-form/)
 ```
 
 ## Skills (`.claude/skills/`)
