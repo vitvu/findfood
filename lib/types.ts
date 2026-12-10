@@ -49,3 +49,5 @@ export interface RestaurantFilters {
   tags?: string[];
   openNow?: boolean;
 }
+
+export type TagSlug = "o-cam" | "wifi" | "ngoi-hoc" | "an-nhanh" | "ship-truong";

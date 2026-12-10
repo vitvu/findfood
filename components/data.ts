@@ -3,14 +3,8 @@ import type { RestaurantFilters, RestaurantSummary, Review } from "@/lib/types";
 import { MOCK_RESTAURANTS } from "@/lib/mock-data";
 import { filterRestaurants } from "@/lib/restaurants";
 
-// TODO khi feat/c-chat-api merge: xoá 2 interface này, import từ "@/lib/ai/types" (cùng shape).
-export interface ChatSuggestion {
-  restaurant_id: string; name: string; reason: string; avg_price_paid: number | null;
-  price_text: string; distance_m: number; student_rating: number | null; google_rating: number | null;
-}
-export interface ChatResponse {
-  reply: string; suggestions: ChatSuggestion[]; filters_used: RestaurantFilters; relaxed: boolean;
-}
+import type { ChatResponse, ChatSuggestion } from "@/lib/ai/types";
+export type { ChatResponse, ChatSuggestion };
 
 export const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "1";
 

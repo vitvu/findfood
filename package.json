@@ -8,14 +8,19 @@
     "seed:places": "tsx --env-file=.env.local scripts/seed-places.ts",
     "import:form": "tsx --env-file=.env.local scripts/import-form-reviews.ts",
     "seed:tags": "tsx --env-file=.env.local scripts/seed-tags.ts",
-    "seed:osm": "tsx --env-file=.env.local scripts/seed-osm.ts"
+    "seed:osm": "tsx --env-file=.env.local scripts/seed-osm.ts",
+    "typecheck": "tsc --noEmit",
+    "start": "next start",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2",
     "maplibre-gl": "^6.21.0",
     "next": "latest",
     "react": "latest",
-    "react-dom": "latest"
+    "react-dom": "latest",
+    "@anthropic-ai/sdk": "^1.19.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -26,6 +31,7 @@
     "tailwindcss": "^4.3.5",
     "tsx": "latest",
     "typescript": "latest",
-    "vitest": "latest"
+    "vitest": "latest",
+    "@playwright/test": "^1.65.2"
   }
 }
