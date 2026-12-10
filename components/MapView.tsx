@@ -21,7 +21,7 @@ function circle(lng: number, lat: number, radiusM: number, steps = 64) {
 }
 
 const PIN =
-  "cursor-pointer select-none whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-semibold shadow-[var(--shadow-pin)] ring-2 ring-white transition-transform";
+  "pin-in cursor-pointer select-none whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-semibold shadow-[var(--shadow-pin)] ring-2 ring-white transition-transform";
 
 interface Props {
   restaurants: RestaurantSummary[];
@@ -89,7 +89,7 @@ export default function MapView({ restaurants, selectedId, focusId, onSelect, ce
       const r = restaurants.find((x) => x.id === id);
       const noPrice = r?.avg_price_paid == null;
       const sel = id === selectedId;
-      el.className = `${PIN} ${sel ? "scale-125 bg-label text-white z-10" : noPrice ? "bg-white text-secondary" : "bg-primary text-white"}`;
+      el.className = `${PIN} ${sel ? "!scale-125 bg-label text-white z-10" : noPrice ? "bg-white text-secondary" : "bg-primary text-white"}`;
     }
   }, [selectedId, restaurants]);
 

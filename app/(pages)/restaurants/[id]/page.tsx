@@ -21,7 +21,7 @@ export default function RestaurantPage() {
   useEffect(() => { getRestaurant(id).then(setR).catch((e: Error) => setError(e.message)); }, [id]);
 
   if (error) return <Shell><p className="text-danger">Lỗi: {error}</p></Shell>;
-  if (r === undefined) return <Shell><div className="h-64 animate-pulse rounded-panel bg-white/60" /></Shell>;
+  if (r === undefined) return <Shell><div className="skeleton h-96 rounded-panel" /></Shell>;
   if (r === null) return <Shell><p className="text-body">Không tìm thấy quán. <Link href="/" className="text-primary">Về trang chủ</Link></p></Shell>;
 
   const reviews = r.reviews.filter((x) => x.source === tab);
@@ -31,8 +31,8 @@ export default function RestaurantPage() {
     <Shell>
       <Link href="/" className="mb-4 inline-flex items-center gap-1 text-body text-secondary hover:text-label">← Khám phá</Link>
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-        <section className="glass overflow-hidden rounded-panel">
-          <Photo photo={r.photo_url} name={r.name} w={1200} className="h-72 w-full" />
+        <section className="animate-fade-up glass overflow-hidden rounded-panel">
+          <Photo photo={r.photo_url} name={r.name} cuisine={r.cuisine} w={1200} className="h-72 w-full" />
           <div className="space-y-5 p-6">
             <div>
               <h1 className="text-title font-bold tracking-tight" data-testid="restaurant-name">{r.name}</h1>
@@ -69,16 +69,16 @@ export default function RestaurantPage() {
                   {tab === "student" ? "Chưa có review sinh viên. Hãy là người đầu tiên!" : "Chưa có review từ Google Maps."}
                 </p>
               ) : (
-                <ul className="divide-y divide-line" data-testid="review-list">{reviews.map((x) => <ReviewItem key={x.id} review={x} />)}</ul>
+                <ul className="divide-y divide-line" data-testid="review-list">{reviews.map((x, i) => <ReviewItem key={x.id} review={x} index={i} />)}</ul>
               )}
               {tab === "google" && reviews.length > 0 && <p className="mt-2 text-caption text-tertiary">Nguồn: Google Maps</p>}
             </div>
           </div>
         </section>
 
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="animate-fade-up space-y-4 [animation-delay:120ms] lg:sticky lg:top-24 lg:self-start">
           <Link href={`/restaurants/${r.id}/review`} data-testid="write-review"
-            className="block rounded-full bg-primary py-3.5 text-center text-body font-semibold text-white shadow-[var(--shadow-glass)] transition hover:bg-primary-strong">
+            className="block rounded-full bg-primary py-3.5 text-center text-body font-semibold text-white shadow-[var(--shadow-glass)] transition hover:-translate-y-0.5 hover:bg-primary-strong active:scale-[0.98]">
             ✍️ Viết review
           </Link>
           <div className="glass overflow-hidden rounded-panel">

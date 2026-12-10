@@ -32,3 +32,21 @@ export function formatDate(iso: string): string {
 export function photoSrc(photo: string | null, w = 400): string | null {
   return photo ? `/api/photo?name=${encodeURIComponent(photo)}&w=${w}` : null;
 }
+
+// Loại món từ OpenStreetMap (cuisine có thể "a;b"). Lấy cái đầu tiên biết được.
+const CUISINES: Record<string, [string, string]> = {
+  coffee_shop: ["☕", "Cà phê"], bubble_tea: ["🧋", "Trà sữa"], tea: ["🍵", "Trà"], ice_cream: ["🍦", "Kem"],
+  vietnamese: ["🍜", "Món Việt"], regional: ["🍲", "Món vùng miền"], breakfast: ["🥖", "Ăn sáng"],
+  korean: ["🥘", "Món Hàn"], japanese: ["🍣", "Món Nhật"], thai: ["🍛", "Món Thái"], asian: ["🥢", "Món Á"],
+  pizza: ["🍕", "Pizza"], burger: ["🍔", "Burger"], sandwich: ["🥪", "Bánh mì kẹp"], chicken: ["🍗", "Gà"],
+  seafood: ["🦐", "Hải sản"], steak_house: ["🥩", "Bít tết"], bbq: ["🔥", "Nướng"], noodle: ["🍜", "Bún, mì"],
+};
+
+export function cuisineInfo(cuisine: string | null | undefined): { icon: string; label: string | null } {
+  for (const raw of (cuisine ?? "").split(";")) {
+    const k = raw.trim().toLowerCase();
+    if (CUISINES[k]) return { icon: CUISINES[k][0], label: CUISINES[k][1] };
+    if (/lẩu|nướng|nhậu/i.test(raw)) return { icon: "🍢", label: "Lẩu, nướng" };
+  }
+  return { icon: "🍽️", label: null };
+}

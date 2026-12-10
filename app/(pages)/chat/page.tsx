@@ -37,14 +37,14 @@ export default function ChatPage() {
 
   return (
     <main className="mx-auto flex h-dvh max-w-3xl flex-col px-4 pb-4 pt-24">
-      <div className="glass flex min-h-0 flex-1 flex-col rounded-panel">
+      <div className="animate-fade-up glass flex min-h-0 flex-1 flex-col rounded-panel">
         <div className="border-b border-line px-6 py-4">
           <h1 className="text-section font-bold">Hôm nay ăn gì? 🤖</h1>
           <p className="text-caption text-secondary">Chỉ gợi ý quán có trong dữ liệu findfood, kèm giá thực tế.</p>
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5" data-testid="chat-log">
           {msgs.map((m, i) => (
-            <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+            <div key={i} className={`animate-fade-up flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[85%] ${m.role === "user" ? "rounded-3xl rounded-br-md bg-primary px-4 py-2.5 text-white" : ""}`}>
                 {m.role === "assistant" ? (
                   <div className="space-y-3">
@@ -54,7 +54,7 @@ export default function ChatPage() {
                       <div className="grid gap-2 sm:grid-cols-2">
                         {m.suggestions.map((s) => (
                           <Link key={s.restaurant_id} href={`/restaurants/${s.restaurant_id}`} data-testid="chat-suggestion"
-                            className="rounded-card bg-white/90 p-3 ring-1 ring-line transition hover:ring-primary/40">
+                            className="animate-pop rounded-card bg-white/90 p-3 ring-1 ring-line transition hover:-translate-y-0.5 hover:ring-primary/40">
                             <div className="text-body font-semibold">{s.name}</div>
                             <div className="text-caption">
                               <span className={s.avg_price_paid == null ? "text-tertiary" : "font-semibold text-primary"}>{s.price_text}</span>
@@ -73,7 +73,11 @@ export default function ChatPage() {
               </div>
             </div>
           ))}
-          {busy && <div className="w-16 rounded-3xl bg-white/90 px-4 py-2.5 text-secondary ring-1 ring-line">…</div>}
+          {busy && (
+            <div className="animate-fade-in flex w-16 gap-1 rounded-3xl bg-white/90 px-4 py-3.5 ring-1 ring-line" aria-label="Đang trả lời">
+              {[0, 1, 2].map((d) => <span key={d} className="size-1.5 animate-bounce rounded-full bg-tertiary" style={{ animationDelay: `${d * 120}ms` }} />)}
+            </div>
+          )}
           <div ref={end} />
         </div>
         <div className="space-y-2 border-t border-line p-4">

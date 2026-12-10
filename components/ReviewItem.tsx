@@ -1,9 +1,9 @@
 import type { Review } from "@/lib/types";
 import { formatDate, formatPrice } from "./format";
 
-export default function ReviewItem({ review: r }: { review: Review }) {
+export default function ReviewItem({ review: r, index = 0 }: { review: Review; index?: number }) {
   return (
-    <li className="py-4">
+    <li className="animate-fade-up py-4" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
       <div className="flex items-center gap-3">
         <div className="grid size-9 place-items-center rounded-full bg-black/5 text-caption font-semibold text-secondary">
           {r.author_name.trim().charAt(0).toUpperCase()}

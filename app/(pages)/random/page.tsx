@@ -51,8 +51,8 @@ export default function RandomPage() {
 
       <div className="glass mt-8 rounded-panel p-6" data-testid="random-result">
         {current ? (
-          <div className={`flex items-center gap-4 text-left transition ${spinning ? "opacity-70" : ""}`}>
-            <Photo photo={current.photo_url} name={current.name} w={200} className="size-24 shrink-0 rounded-card" />
+          <div key={spinning ? "spin" : current.id} className={`flex items-center gap-4 text-left ${spinning ? "opacity-70 blur-[0.5px]" : "animate-pop"}`}>
+            <Photo photo={current.photo_url} name={current.name} cuisine={current.cuisine} w={200} className="size-24 shrink-0 rounded-card" />
             <div className="min-w-0 flex-1">
               <div className="truncate text-section font-bold">{current.name}</div>
               <RatingPair r={current} />
@@ -71,7 +71,7 @@ export default function RandomPage() {
       </div>
 
       <button type="button" onClick={spin} disabled={!pool.length || spinning} data-testid="spin"
-        className="mt-6 rounded-full bg-primary px-10 py-4 text-section font-semibold text-white shadow-[var(--shadow-glass)] transition hover:bg-primary-strong disabled:opacity-50">
+        className="mt-6 rounded-full bg-primary px-10 py-4 text-section font-semibold text-white shadow-[var(--shadow-glass)] transition hover:-translate-y-0.5 hover:bg-primary-strong active:scale-95 disabled:opacity-50">
         {spinning ? "Đang quay…" : current ? "Quay lại" : "Quay!"}
       </button>
       {!pool.length && <p className="mt-3 text-caption text-secondary">Không có quán nào với bộ lọc này.</p>}

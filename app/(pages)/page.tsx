@@ -60,7 +60,7 @@ export default function ExplorePage() {
       </div>
 
       {/* Panel trái */}
-      <aside className="glass absolute bottom-4 left-4 top-24 flex w-[420px] flex-col overflow-hidden rounded-panel">
+      <aside className="animate-slide-in-left glass absolute bottom-4 left-4 top-24 flex w-[420px] flex-col overflow-hidden rounded-panel">
         <div className="space-y-3 border-b border-line p-4">
           <div>
             <h1 className="text-section font-bold">Hôm nay ăn gì?</h1>
@@ -108,16 +108,19 @@ export default function ExplorePage() {
           {!loading && !error && list.length === 0 && (
             <p className="m-3 text-center text-body text-secondary">Không có quán nào khớp. Thử nới bộ lọc nhé.</p>
           )}
-          {list.map((r) => (
-            <RestaurantRow key={r.id} r={r} selected={r.id === selected} onHover={setHovered} />
+          {loading && list.length === 0 && Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="flex gap-3 p-3"><div className="skeleton size-20 rounded-xl" /><div className="flex-1 space-y-2 pt-1"><div className="skeleton h-4 w-2/3 rounded" /><div className="skeleton h-3 w-1/2 rounded" /><div className="skeleton h-3 w-1/3 rounded" /></div></div>
+          ))}
+          {list.map((r, i) => (
+            <RestaurantRow key={r.id} r={r} index={i} selected={r.id === selected} onHover={setHovered} />
           ))}
         </div>
       </aside>
 
       {/* Card quán đang chọn trên bản đồ */}
       {sel && (
-        <div className="glass-strong absolute bottom-6 left-[460px] flex w-[380px] gap-3 rounded-panel p-3" data-testid="selected-card">
-          <Photo photo={sel.photo_url} name={sel.name} w={200} className="size-24 shrink-0 rounded-card" />
+        <div key={sel.id} className="animate-pop glass-strong absolute bottom-6 left-[460px] flex w-[380px] gap-3 rounded-panel p-3" data-testid="selected-card">
+          <Photo photo={sel.photo_url} name={sel.name} cuisine={sel.cuisine} w={200} className="size-24 shrink-0 rounded-card" />
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
               <div className="truncate text-body font-semibold">{sel.name}</div>
@@ -135,7 +138,7 @@ export default function ExplorePage() {
         </div>
       )}
 
-      <Link href="/chat" className="glass absolute right-4 top-24 rounded-full px-4 py-2.5 text-body font-medium hover:bg-white/90">
+      <Link href="/chat" className="animate-fade-in glass absolute right-4 top-24 transition hover:scale-[1.03] rounded-full px-4 py-2.5 text-body font-medium hover:bg-white/90">
         💬 Còn 25k, 4 đứa? <span className="text-primary">Hỏi chatbot →</span>
       </Link>
     </main>
