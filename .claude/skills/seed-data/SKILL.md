@@ -24,7 +24,14 @@ npm run import:form -- path/to/form.csv
 ```
 Khớp quán theo tên chính xác (không phân biệt hoa thường). Dòng không khớp/không hợp lệ bị bỏ qua và in cảnh báo → sửa tên trong CSV rồi chạy lại các dòng đó.
 
-## 3. Kiểm tra sau khi nạp
+## 3. Gắn tag sinh viên
+Sửa `data/restaurant-tags.json`: `"Tên quán đúng như DB": ["wifi", "o-cam"]`. Slug hợp lệ: `o-cam`, `wifi`, `ngoi-hoc`, `an-nhanh`, `ship-truong`. Khoá bắt đầu bằng `_` bị bỏ qua.
+```bash
+npm run seed:tags
+```
+Chạy lại không trùng (upsert). Tên quán hoặc slug sai được in cảnh báo.
+
+## 4. Kiểm tra sau khi nạp
 Trong Supabase SQL editor:
 ```sql
 select count(*) from restaurants;

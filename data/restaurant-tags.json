@@ -1,0 +1,4 @@
+{
+  "_huong_dan": "Tên quán (đúng như trong DB) → danh sách slug: o-cam, wifi, ngoi-hoc, an-nhanh, ship-truong. Xoá dòng mẫu dưới, điền quán thật sau khi seed.",
+  "Tên quán mẫu": ["wifi", "o-cam"]
+}
