@@ -16,6 +16,7 @@ export default defineConfig({
     url: `${baseURL}/api/chat`,
     timeout: 240_000,
     reuseExistingServer: !process.env.CI,
-    env: { AI_MOCK: "1", ANTHROPIC_API_KEY: "" },
+    // NEXT_PUBLIC_USE_MOCK=1: UI dùng lib/mock-data.ts, không cần Supabase trong CI.
+    env: { AI_MOCK: "1", ANTHROPIC_API_KEY: "", NEXT_PUBLIC_USE_MOCK: "1" },
   },
 });

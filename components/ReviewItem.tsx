@@ -1,18 +1,19 @@
 import type { Review } from "@/lib/types";
 import { formatDate, formatPrice } from "./format";
+import { Stars } from "./icons";
 
-export default function ReviewItem({ review: r }: { review: Review }) {
+export default function ReviewItem({ review: r, index = 0 }: { review: Review; index?: number }) {
   return (
-    <li className="py-4">
+    <li className="animate-fade-up py-4" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
       <div className="flex items-center gap-3">
         <div className="grid size-9 place-items-center rounded-full bg-black/5 text-caption font-semibold text-secondary">
           {r.author_name.trim().charAt(0).toUpperCase()}
         </div>
         <div className="flex-1">
           <div className="text-body font-medium">{r.author_name}</div>
-          <div className="text-caption text-secondary">
-            <span className="text-primary" aria-label={`${r.rating} sao`}>{"★".repeat(r.rating)}<span className="text-tertiary">{"★".repeat(5 - r.rating)}</span></span>
-            {" · "}{formatDate(r.created_at)}
+          <div className="flex items-center gap-1.5 text-caption text-secondary">
+            <Stars value={r.rating} className="size-3" />
+            <span>· {formatDate(r.created_at)}</span>
           </div>
         </div>
         {r.price_paid != null && (

@@ -9,6 +9,8 @@ import { formatPrice } from "./format";
 
 const MAX_SUGGESTIONS = 3;
 const MAX_CANDIDATES = 15;
+/** Có model thì đưa nhiều quán hơn để model chọn đúng món/loại quán (danh sách luật chỉ xếp theo khoảng cách/điểm). */
+const MAX_MODEL_CANDIDATES = 40;
 
 export interface RecommendDeps {
   source: RestaurantSource;
@@ -25,6 +27,13 @@ function toSuggestion(r: RestaurantSummary, reason: string): ChatSuggestion {
     distance_m: r.distance_m,
     student_rating: r.student_rating,
     google_rating: r.google_rating,
+    google_ratings_total: r.google_ratings_total,
+    photo_url: r.photo_url,
+    cuisine: r.cuisine ?? null,
+    address: r.address,
+    open_now: r.open_now,
+    lat: r.lat,
+    lng: r.lng,
   };
 }
 
@@ -65,7 +74,7 @@ export async function recommend(req: ChatRequest, deps: RecommendDeps): Promise<
     };
   }
 
-  const candidates = rankRestaurants(list).slice(0, MAX_CANDIDATES);
+  const candidates = rankRestaurants(list).slice(0, deps.model ? MAX_MODEL_CANDIDATES : MAX_CANDIDATES);
   const relaxNote = relaxed ? "Không có quán khớp đúng yêu cầu nên mình đã nới bớt điều kiện. " : "";
 
   if (deps.model) {
@@ -77,6 +86,11 @@ export async function recommend(req: ChatRequest, deps: RecommendDeps): Promise<
         relaxed,
       });
       const suggestions = validatePicks(out.picks, candidates);
+      // Model chỉ trả 1 quán → bổ sung quán xếp hạng cao kế tiếp để người dùng có lựa chọn
+      for (const r of candidates) {
+        if (suggestions.length !== 1) break;
+        if (r.id !== suggestions[0].restaurant_id) suggestions.push(toSuggestion(r, ruleReason(r, used)));
+      }
       if (suggestions.length) {
         return { reply: relaxNote + out.reply, suggestions, filters_used: used, relaxed };
       }

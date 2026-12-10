@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { getRestaurant, postReview, type RestaurantDetail } from "@/components/data";
 import { formatPrice } from "@/components/format";
+import { ArrowLeft, Star } from "lucide-react";
 
 const QUICK_PRICES = [20000, 25000, 30000, 40000, 50000];
 
@@ -43,8 +44,8 @@ export default function WriteReviewPage() {
   const shown = hover || rating;
   return (
     <main className="mx-auto max-w-xl px-4 pb-16 pt-24">
-      <Link href={`/restaurants/${id}`} className="mb-4 inline-flex text-body text-secondary hover:text-label">← {r?.name ?? "Quay lại"}</Link>
-      <form onSubmit={submit} className="glass space-y-6 rounded-panel p-6" data-testid="review-form">
+      <Link href={`/restaurants/${id}`} className="mb-4 inline-flex items-center gap-1 text-body text-secondary hover:text-label"><ArrowLeft className="size-4" />{r?.name ?? "Quay lại"}</Link>
+      <form onSubmit={submit} className="animate-fade-up glass space-y-6 rounded-panel p-6" data-testid="review-form">
         <div>
           <h1 className="text-title font-bold tracking-tight">Viết review</h1>
           {r && <p className="text-body text-secondary">{r.name}</p>}
@@ -56,7 +57,7 @@ export default function WriteReviewPage() {
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" data-testid={`star-${n}`} aria-label={`${n} sao`} aria-pressed={rating === n}
                 onMouseEnter={() => setHover(n)} onClick={() => { setRating(n); setError(null); }}
-                className={`text-4xl transition hover:scale-110 ${n <= shown ? "text-primary" : "text-black/10"}`}>★</button>
+                className={`transition hover:scale-110 active:scale-95 ${n <= shown ? "text-primary" : "text-black/10"}`}><Star className="size-10" fill="currentColor" strokeWidth={0} /></button>
             ))}
           </div>
         </fieldset>
@@ -90,11 +91,11 @@ export default function WriteReviewPage() {
             className="w-full rounded-card bg-white/80 px-4 py-3 text-body outline-none ring-1 ring-line focus:ring-primary/50" />
         </div>
 
-        {error && <p className="rounded-card bg-danger/10 p-3 text-caption text-danger" role="alert">{error}</p>}
-        {done && <p className="rounded-card bg-success-soft p-3 text-caption text-success" role="status">Đã gửi review, cảm ơn bạn!</p>}
+        {error && <p className="animate-fade-in rounded-card bg-danger/10 p-3 text-caption text-danger" role="alert">{error}</p>}
+        {done && <p className="animate-pop rounded-card bg-success-soft p-3 text-caption text-success" role="status">Đã gửi review, cảm ơn bạn!</p>}
 
         <button type="submit" disabled={sending || done} data-testid="submit-review"
-          className="w-full rounded-full bg-primary py-3.5 text-body font-semibold text-white transition hover:bg-primary-strong disabled:opacity-60">
+          className="w-full rounded-full bg-primary py-3.5 text-body font-semibold text-white transition hover:bg-primary-strong active:scale-[0.98] disabled:opacity-60">
           {sending ? "Đang gửi…" : "Gửi review"}
         </button>
       </form>

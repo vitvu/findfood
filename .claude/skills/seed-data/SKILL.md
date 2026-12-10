@@ -49,6 +49,6 @@ select t.slug, count(*) from restaurant_tags rt join tags t on t.id = rt.tag_id 
 Rồi gọi `GET /api/restaurants` khi chạy `npm run dev`.
 
 ## Không được
-- Không scrape Foody/ShopeeFood/Google Maps.
+- Được thu thập dữ liệu công khai từ Google Maps/Foody/ShopeeFood bằng trình duyệt (quyết định của trưởng nhóm, chỉ cho đồ án): quy mô nhỏ (quán trong ~1km), chạy chậm có nghỉ giữa các trang, chỉ lấy thông tin quán + điểm + giá + nội dung review, không lấy ảnh đại diện hay thông tin cá nhân người review (tên hiển thị rút gọn), luôn ghi nguồn theo từng bản ghi.
 - Không xoá dữ liệu người khác đã nạp khi chưa hỏi.
 - Không commit file CSV có tên thật của sinh viên.

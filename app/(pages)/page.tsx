@@ -5,10 +5,10 @@ import dynamic from "next/dynamic";
 import type { RestaurantFilters, RestaurantSummary } from "@/lib/types";
 import { getRestaurants } from "@/components/data";
 import RestaurantRow from "@/components/RestaurantRow";
-import RatingPair from "@/components/RatingPair";
+import PlaceSheet from "@/components/PlaceSheet";
 import TagChip from "@/components/TagChip";
-import Photo from "@/components/Photo";
 import { formatDistance, formatPrice } from "@/components/format";
+import { ArrowRight, MessageCircle, Search } from "lucide-react";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 
@@ -33,6 +33,12 @@ export default function ExplorePage() {
   const [selected, setSelected] = useState<string | null>(null);
 
   useEffect(() => { const t = setTimeout(() => setDebouncedQ(q), 250); return () => clearTimeout(t); }, [q]);
+
+  // /?place=<id> (từ chatbot) → mở panel quán đó khi danh sách đã tải
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("place");
+    if (id) setSelected(id);
+  }, []);
 
   const filters: RestaurantFilters = useMemo(
     () => ({ q: debouncedQ || undefined, maxPrice, maxDistance, openNow: openNow || undefined, tags: tags.length ? tags : undefined }),
@@ -60,14 +66,18 @@ export default function ExplorePage() {
       </div>
 
       {/* Panel trái */}
-      <aside className="glass absolute bottom-4 left-4 top-24 flex w-[420px] flex-col overflow-hidden rounded-panel">
+      <aside className={`animate-slide-in-left absolute ${sel ? "glass-strong !bg-white/95" : "glass"} bottom-4 left-4 top-24 flex w-[420px] flex-col overflow-hidden rounded-panel`}>
+        {sel ? (
+          <PlaceSheet key={sel.id} summary={sel} onClose={() => setSelected(null)} />
+        ) : (
+          <>
         <div className="space-y-3 border-b border-line p-4">
           <div>
             <h1 className="text-section font-bold">Hôm nay ăn gì?</h1>
             <p className="text-caption text-secondary">Quán quanh Greenwich, giá thực tế do sinh viên nhập</p>
           </div>
           <label className="flex items-center gap-2 rounded-full bg-white/80 px-4 py-2.5 ring-1 ring-line focus-within:ring-primary/50">
-            <span aria-hidden className="text-secondary">🔍</span>
+            <Search className="size-4 shrink-0 text-secondary" aria-hidden />
             <input
               data-testid="search-input"
               value={q}
@@ -108,35 +118,19 @@ export default function ExplorePage() {
           {!loading && !error && list.length === 0 && (
             <p className="m-3 text-center text-body text-secondary">Không có quán nào khớp. Thử nới bộ lọc nhé.</p>
           )}
-          {list.map((r) => (
-            <RestaurantRow key={r.id} r={r} selected={r.id === selected} onHover={setHovered} />
+          {loading && list.length === 0 && Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="flex gap-3 p-3"><div className="skeleton size-20 rounded-xl" /><div className="flex-1 space-y-2 pt-1"><div className="skeleton h-4 w-2/3 rounded" /><div className="skeleton h-3 w-1/2 rounded" /><div className="skeleton h-3 w-1/3 rounded" /></div></div>
+          ))}
+          {list.map((r, i) => (
+            <RestaurantRow key={r.id} r={r} index={i} selected={r.id === selected} onHover={setHovered} onOpen={setSelected} />
           ))}
         </div>
+                </>
+        )}
       </aside>
 
-      {/* Card quán đang chọn trên bản đồ */}
-      {sel && (
-        <div className="glass-strong absolute bottom-6 left-[460px] flex w-[380px] gap-3 rounded-panel p-3" data-testid="selected-card">
-          <Photo photo={sel.photo_url} name={sel.name} w={200} className="size-24 shrink-0 rounded-card" />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2">
-              <div className="truncate text-body font-semibold">{sel.name}</div>
-              <button type="button" aria-label="Đóng" className="text-tertiary hover:text-label" onClick={() => setSelected(null)}>✕</button>
-            </div>
-            <RatingPair r={sel} />
-            <div className="mt-1 text-caption">
-              <span className="font-semibold text-primary">{sel.avg_price_paid == null ? "Chưa có giá" : `~${formatPrice(sel.avg_price_paid)}`}</span>
-              <span className="text-secondary"> · {formatDistance(sel.distance_m)}</span>
-            </div>
-            <Link href={`/restaurants/${sel.id}`} className="mt-2 inline-block rounded-full bg-primary px-4 py-1.5 text-caption font-semibold text-white hover:bg-primary-strong">
-              Xem quán →
-            </Link>
-          </div>
-        </div>
-      )}
-
-      <Link href="/chat" className="glass absolute right-4 top-24 rounded-full px-4 py-2.5 text-body font-medium hover:bg-white/90">
-        💬 Còn 25k, 4 đứa? <span className="text-primary">Hỏi chatbot →</span>
+      <Link href="/chat" className="animate-fade-in glass absolute right-4 top-24 flex items-center gap-2 transition hover:scale-[1.03] rounded-full px-4 py-2.5 text-body font-medium hover:bg-white/90">
+        <MessageCircle className="size-4 text-primary" />Còn 25k, 4 đứa? <span className="inline-flex items-center gap-1 text-primary">Hỏi chatbot <ArrowRight className="size-4" /></span>
       </Link>
     </main>
   );

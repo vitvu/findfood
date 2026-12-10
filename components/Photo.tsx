@@ -1,12 +1,18 @@
-import { photoSrc } from "./format";
+import { cuisineInfo, photoSrc } from "./format";
+import { CUISINE_ICONS } from "./icons";
 
-/** Ảnh quán qua /api/photo (key Google ở server). Không có ảnh → ô chữ cái đầu. */
-export default function Photo({ photo, name, w = 400, className = "" }: { photo: string | null; name: string; w?: number; className?: string }) {
+/** Ảnh quán qua /api/photo. Không có ảnh (quán từ OSM) → ô biểu tượng loại món. */
+export default function Photo({ photo, name, cuisine, w = 400, className = "" }: {
+  photo: string | null; name: string; cuisine?: string | null; w?: number; className?: string;
+}) {
   const src = photoSrc(photo, w);
   if (!src) {
+    let { kind } = cuisineInfo(cuisine);
+    if (kind === "other") kind = cuisineInfo(name).kind; // chưa rõ loại → đoán từ tên quán
+    const Icon = CUISINE_ICONS[kind];
     return (
-      <div className={`grid place-items-center bg-primary-soft text-section font-bold text-primary ${className}`} aria-hidden>
-        {name.trim().charAt(0).toUpperCase()}
+      <div className={`@container grid place-items-center bg-gradient-to-br from-primary-soft to-white text-primary ${className}`} aria-hidden title={name}>
+        <Icon className="size-[38cqw] max-h-16 max-w-16" strokeWidth={1.5} />
       </div>
     );
   }

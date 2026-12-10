@@ -29,6 +29,10 @@ export interface Restaurant {
   google_ratings_total: number | null;
   price_level: number | null;
   cuisine?: string | null;
+  // Từ Google Maps (supabase/003_gmaps.sql), có thể không có
+  photos?: string[] | null;
+  phone?: string | null;
+  price_text?: string | null;
   opening_hours: { periods: OpeningPeriod[] } | null;
   reviews?: Review[];
   tags?: string[]; // slug

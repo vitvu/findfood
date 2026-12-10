@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "findfood",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Gemini chặn một số vùng (vd node Cloudflare gần VN) → chạy Worker ở vùng Mỹ (Gemini hỗ trợ)
+  "placement": { "region": "gcp:us-central1" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "findfood" }]
+}

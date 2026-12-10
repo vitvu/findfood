@@ -32,6 +32,19 @@
 
   --shadow-glass: 0 8px 32px rgb(0 0 0 / 0.10), inset 0 1px 0 rgb(255 255 255 / 0.6);
   --shadow-pin: 0 4px 12px rgb(0 0 0 / 0.18);
+
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-up: fade-up 0.45s var(--ease-spring) both;
+  --animate-fade-in: fade-in 0.35s ease-out both;
+  --animate-slide-in-left: slide-in-left 0.55s var(--ease-spring) both;
+  --animate-pop: pop 0.4s var(--ease-spring) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+
+  @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slide-in-left { from { opacity: 0; transform: translateX(-24px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
 }
 
 @utility glass {
@@ -62,3 +75,19 @@ body {
 }
 
 .maplibregl-ctrl-attrib { font-size: 11px; border-radius: 9999px 0 0 0; }
+
+.skeleton {
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.05) 25%, rgb(0 0 0 / 0.09) 50%, rgb(0 0 0 / 0.05) 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Pin bản đồ: bật lên khi xuất hiện */
+.pin-in { animation: var(--animate-pop); }
+
+/* Chuyển trang mượt (View Transitions API, trình duyệt hỗ trợ thì dùng) */
+@view-transition { navigation: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

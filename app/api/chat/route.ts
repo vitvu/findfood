@@ -14,7 +14,7 @@ const model = selectModel();
 
 /** Kiểm tra sống (Playwright/CI chờ endpoint này). Không lộ key, chỉ báo chế độ. */
 export function GET() {
-  const mode = process.env.AI_MOCK === "1" ? "mock" : model ? "claude" : "rules";
+  const mode = process.env.AI_MOCK === "1" ? "mock" : !model ? "rules" : process.env.ANTHROPIC_API_KEY ? "claude" : "gemini";
   return Response.json({ status: "ok", mode });
 }
 
