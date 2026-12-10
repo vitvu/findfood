@@ -4,6 +4,7 @@ import {
   isOpenNow, parseFilters, SCHOOL,
 } from "@/lib/restaurants";
 import type { Restaurant, Review } from "@/lib/types";
+import { MOCK_RESTAURANTS } from "@/lib/mock-data";
 
 const rev = (o: Partial<Review>): Review => ({
   id: "r", restaurant_id: "x", source: "student", author_name: "a",
@@ -97,5 +98,13 @@ describe("parseFilters", () => {
   it("đọc query string, bỏ giá trị rác", () => {
     const f = parseFilters(new URLSearchParams("maxPrice=30000&maxDistance=abc&tags=wifi, o-cam&openNow=true"));
     expect(f).toEqual({ maxPrice: 30000, maxDistance: undefined, q: undefined, tags: ["wifi", "o-cam"], openNow: true });
+  });
+});
+
+describe("tìm kiếm không dấu với chữ Đ hoa", () => {
+  it("'bun dau' khớp tên quán viết hoa 'Bún Đậu'", () => {
+    const r = { ...MOCK_RESTAURANTS[0], id: "x", name: "Bún Đậu Mẹt Tre", cuisine: null };
+    expect(filterRestaurants([r], { q: "bun dau" }).map((x) => x.name)).toEqual(["Bún Đậu Mẹt Tre"]);
+    expect(filterRestaurants([r], { q: "BÚN ĐẬU" })).toHaveLength(1);
   });
 });
