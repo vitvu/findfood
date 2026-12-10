@@ -16,6 +16,70 @@ const CAP_SVG =
 // OpenFreeMap: tile vector miễn phí, không cần key, dữ liệu © OpenStreetMap.
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
 
+// Màu bản đồ (MapLibre không đọc class Tailwind) — positron được tô lại sau "load" cho tươi hơn,
+// vẫn nhạt để ghim cam và panel kính nổi bật. Xem mục "Màu bản đồ" trong DESIGN.md.
+const MAP_COLORS = {
+  land: "#F4F1EA",
+  residential: "#EFEBE3",
+  water: "#9CCBF0",
+  waterLine: "#A9D3F5",
+  waterLabel: "#3A6EA5",
+  park: "#CDEBC5",
+  wood: "#B9E0AE",
+  building: "#ECE6DC",
+  buildingOutline: "#DDD5C8",
+  road: "#FFFFFF",
+  roadCasing: "#E2DDD3",
+  roadMinor: "#FFFFFF",
+  label: "#4A4A4A",
+  labelHalo: "#FFFFFF",
+} as const;
+
+/** Tô lại các layer của positron theo MAP_COLORS; layer không có thì bỏ qua. */
+function recolorMap(m: maplibregl.Map) {
+  const paint = (id: string, prop: Parameters<maplibregl.Map["setPaintProperty"]>[1], value: string | number) => {
+    if (m.getLayer(id)) m.setPaintProperty(id, prop, value);
+  };
+  paint("background", "background-color", MAP_COLORS.land);
+  paint("landuse_residential", "fill-color", MAP_COLORS.residential);
+  paint("water", "fill-color", MAP_COLORS.water);
+  paint("waterway", "line-color", MAP_COLORS.waterLine);
+  paint("park", "fill-color", MAP_COLORS.park);
+  paint("landcover_wood", "fill-color", MAP_COLORS.wood);
+  paint("building", "fill-color", MAP_COLORS.building);
+  paint("building", "fill-outline-color", MAP_COLORS.buildingOutline);
+  paint("road_area_pier", "fill-color", MAP_COLORS.land);
+  paint("road_pier", "line-color", MAP_COLORS.land);
+  paint("highway_path", "line-color", MAP_COLORS.roadMinor);
+  paint("highway_minor", "line-color", MAP_COLORS.roadMinor);
+  paint("highway_minor", "line-opacity", 1);
+  for (const id of ["highway_major_casing", "highway_motorway_casing", "highway_motorway_bridge_casing", "tunnel_motorway_casing"])
+    paint(id, "line-color", MAP_COLORS.roadCasing);
+  for (const id of ["highway_major_inner", "highway_motorway_inner", "highway_motorway_bridge_inner"])
+    paint(id, "line-color", MAP_COLORS.road);
+  for (const id of ["water_name_point_label", "water_name_line_label", "waterway_line_label"])
+    paint(id, "text-color", MAP_COLORS.waterLabel);
+  for (const l of m.getStyle().layers) {
+    if (l.type !== "symbol" || l.id.startsWith("water")) continue;
+    paint(l.id, "text-color", MAP_COLORS.label);
+    paint(l.id, "text-halo-color", MAP_COLORS.labelHalo);
+    paint(l.id, "text-halo-width", 1.5);
+  }
+  // positron không vẽ cỏ/sân/nghĩa trang → thêm layer xanh ngay dưới "water".
+  if (!m.getLayer("green-extra")) {
+    m.addLayer({
+      id: "green-extra", type: "fill", source: "openmaptiles", "source-layer": "landcover",
+      filter: ["match", ["get", "class"], ["grass", "farmland"], true, false],
+      paint: { "fill-color": MAP_COLORS.park, "fill-opacity": 0.9 },
+    }, "water");
+    m.addLayer({
+      id: "green-landuse", type: "fill", source: "openmaptiles", "source-layer": "landuse",
+      filter: ["match", ["get", "class"], ["cemetery", "pitch", "stadium", "playground", "garden"], true, false],
+      paint: { "fill-color": MAP_COLORS.park, "fill-opacity": 0.9 },
+    }, "water");
+  }
+}
+
 function circle(lng: number, lat: number, radiusM: number, steps = 64) {
   const coords: [number, number][] = [];
   for (let i = 0; i <= steps; i++) {
@@ -58,6 +122,7 @@ export default function MapView({ restaurants, selectedId, focusId, onSelect, ce
     });
     if (interactive) m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     m.on("load", () => {
+      recolorMap(m);
       if (!showRadius) return;
       m.addSource("radius", { type: "geojson", data: circle(SCHOOL.lng, SCHOOL.lat, 1000) });
       m.addLayer({ id: "radius-fill", type: "fill", source: "radius", paint: { "fill-color": "#ff6b1a", "fill-opacity": 0.05 } });

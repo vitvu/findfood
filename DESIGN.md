@@ -32,7 +32,22 @@ Tokens nằm trong `app/globals.css` (`@theme`, Tailwind v4 — không còn `tai
 - Viết review `/restaurants/[id]/review`, Chatbot `/chat`, Random `/random`.
 
 ## Bản đồ
-MapLibre GL + OpenFreeMap (`positron`): miễn phí, không key, ghi nguồn © OpenStreetMap. Pin cam ghi giá ("27k"), pin trắng "?" khi chưa có giá, pin đen "🎓 Greenwich", vòng nét đứt 1 km.
+MapLibre GL + OpenFreeMap (`positron`): miễn phí, không key, ghi nguồn © OpenStreetMap. Pin cam ghi giá ("27k"), pin trắng "?" khi chưa có giá, pin đen "Greenwich" có icon mũ tốt nghiệp (SVG), vòng nét đứt 1 km.
+
+### Màu bản đồ
+Giữ style `positron`, sau sự kiện `load` tô lại bằng `setPaintProperty` (hằng `MAP_COLORS` trong `components/MapView.tsx`, vì MapLibre không đọc class Tailwind). Tươi nhưng nhạt để ghim cam và kính nổi bật:
+
+| Vùng | Màu |
+|---|---|
+| Nền đất / khu dân cư | `#F4F1EA` / `#EFEBE3` |
+| Nước (hồ) / sông, kênh | `#9CCBF0` / `#A9D3F5`, nhãn `#3A6EA5` |
+| Công viên, cỏ, sân, nghĩa trang | `#CDEBC5` |
+| Rừng, cây | `#B9E0AE` |
+| Toà nhà / viền | `#ECE6DC` / `#DDD5C8` |
+| Đường / viền đường | `#FFFFFF` / `#E2DDD3` |
+| Nhãn chữ / quầng | `#4A4A4A` / `#FFFFFF` (halo 1.5) |
+
+Positron không có layer cỏ/sân/nghĩa trang nên thêm 2 layer `green-extra` (landcover grass, farmland) và `green-landuse` (cemetery, pitch, stadium, playground, garden) dưới layer `water`.
 
 ## Quy ước hiển thị
 Theo CLAUDE.md mục "Dành cho UI": điểm Google (ghi "Google Maps") cạnh điểm SV; `null` → "Chưa có đánh giá sinh viên" / "Chưa có giá"; `open_now = null` → không hiện nhãn; khoảng cách "98 m" / "1,2 km".
