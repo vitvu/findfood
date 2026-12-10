@@ -38,7 +38,7 @@ Nguồn sự thật của kiểu dữ liệu: `lib/types.ts`.
 
 ### Luồng dữ liệu
 ```
-Google Places ──seed-places.ts──┐
+OpenStreetMap ──seed-osm.ts─────┐
 Google Form CSV ─import-form──┤→ Supabase (restaurants, reviews, tags)
 Người dùng ─POST /api/reviews─┘            │
                                            ▼
@@ -78,7 +78,7 @@ RLS: ai cũng đọc được mọi bảng; chỉ chèn được review có `sou
 |---|---|---|
 | `maxPrice` | số, VND | Giữ quán có `avg_price_paid <= maxPrice`. **Quán chưa có giá (`avg_price_paid = null`) vẫn được giữ** vì chưa biết. |
 | `maxDistance` | số, mét | Khoảng cách từ trường. |
-| `q` | chuỗi | Tìm trong tên + địa chỉ, không phân biệt dấu/hoa thường (`com rang` khớp `Cơm rang`). |
+| `q` | chuỗi | Tìm trong tên + `cuisine`, không phân biệt dấu/hoa thường (`com rang` khớp `Cơm rang`). Không tìm trong địa chỉ (tránh `pho` khớp "Phố"). |
 | `tags` | `wifi,o-cam` | Quán phải có **đủ mọi** tag. |
 | `openNow` | `true` | Chỉ quán chắc chắn đang mở. Quán không rõ giờ bị loại. |
 
@@ -151,11 +151,20 @@ Seed chạy lại nhiều lần không trùng quán (upsert theo `google_place_i
 - Lọc và tính điểm làm trong bộ nhớ sau khi đọc cả bảng: đủ cho vài chục đến vài trăm quán.
 - Chưa có phân trang, chưa có test chạy với Supabase thật.
 
+### Nguồn dữ liệu hiện tại: OpenStreetMap (đã chốt, không dùng Google)
+- Nhóm **không dùng Google Places** (cần thẻ/billing). Quán lấy từ OpenStreetMap qua Overpass API: miễn phí, không key. Lệnh: `npm run seed:osm` (upsert theo `osm_id`, chạy lại không trùng).
+- Supabase project: `findfood` (ref `qrwfcbkfnpjcdjtuanlc`, Singapore). Đã chạy `schema.sql` + `002_osm.sql`, đã seed **105 quán**. Xin URL + anon key từ B qua tin nhắn riêng.
+- Cột thêm (`supabase/002_osm.sql`): `osm_id` ("node/123"), `cuisine` (vd `vietnamese;noodle`, ~50% quán có).
+- Với quán OSM: `google_rating`, `google_ratings_total`, `price_level`, `photo_url` đều **null/0**. UI ẩn phần điểm Google và dùng ảnh mặc định; chỉ ~13% quán có giờ mở cửa (`open_now = null` với phần còn lại).
+- Điểm và giá **chỉ đến từ review sinh viên** (Google Form + app) → đây là giá trị chính của app.
+- **Bắt buộc ghi nguồn** ở footer/trang chi tiết: "Dữ liệu bản đồ © OpenStreetMap contributors" (giấy phép ODbL).
+- `scripts/seed-places.ts` và `/api/photo` (Google) giữ lại nhưng **không dùng** khi chưa có key.
+
 ## Luật cứng
 1. Key và secret chỉ ở `.env.local`, không commit, không in ra log. `SUPABASE_SERVICE_ROLE_KEY` chỉ dùng trong `scripts/` và code server, không bao giờ import vào code chạy ở trình duyệt.
 2. UI dùng design tokens từ `tailwind.config` / `DESIGN.md`, không hard-code màu hay cỡ chữ.
 3. Chatbot chỉ gợi ý quán có trong DB và luôn kèm giá. Không bịa quán, không bịa giá. Chưa có giá thì nói "chưa có giá thực tế".
-4. Dữ liệu Google ghi nguồn "Google Maps". Không scrape Foody, ShopeeFood, Google Maps.
+4. Dữ liệu OSM ghi nguồn "© OpenStreetMap contributors"; dữ liệu Google (nếu sau này dùng) ghi "Google Maps". Không scrape Foody, ShopeeFood, Google Maps.
 5. Test E2E mock AI, không gọi Claude API thật trong CI.
 6. Không xoá hay ghi đè dữ liệu trong Supabase của người khác mà chưa hỏi.
 
@@ -185,7 +194,8 @@ npm install
 npm run dev
 npm test               # Vitest
 npx tsc --noEmit       # kiểm tra kiểu
-npm run seed:places    # B: nạp quán từ Google Places
+npm run seed:osm       # B: nạp quán từ OpenStreetMap (miễn phí)
+npm run seed:places    # (không dùng — cần Google key)
 npm run import:form -- file.csv   # B: import review từ Google Form
 npm run seed:tags      # B: gắn tag từ data/restaurant-tags.json
 ```

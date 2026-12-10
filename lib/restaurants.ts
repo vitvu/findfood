@@ -87,7 +87,7 @@ export function filterRestaurants(
       // Quán chưa có giá thực tế: không loại (chưa biết), chỉ loại khi biết chắc đắt hơn
       if (f.maxPrice != null && r.avg_price_paid != null && r.avg_price_paid > f.maxPrice) return false;
       if (f.maxDistance != null && r.distance_m > f.maxDistance) return false;
-      if (q && !norm(`${r.name} ${r.address ?? ""}`).includes(q)) return false;
+      if (q && !norm(`${r.name} ${r.cuisine ?? ""}`).includes(q)) return false;
       if (f.tags?.length && !f.tags.every((t) => r.tags?.includes(t))) return false;
       if (f.openNow && r.open_now !== true) return false;
       return true;
