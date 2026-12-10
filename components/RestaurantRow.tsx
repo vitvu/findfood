@@ -5,12 +5,13 @@ import TagChip from "./TagChip";
 import Photo from "./Photo";
 import { cuisineInfo, formatDistance, formatPrice } from "./format";
 
-export default function RestaurantRow({ r, selected, onHover, index = 0 }: { r: RestaurantSummary; selected?: boolean; onHover?: (id: string | null) => void; index?: number }) {
+export default function RestaurantRow({ r, selected, onHover, onOpen, index = 0 }: { r: RestaurantSummary; selected?: boolean; onHover?: (id: string | null) => void; onOpen?: (id: string) => void; index?: number }) {
   const kind = cuisineInfo(r.cuisine).label;
   return (
     <Link
       href={`/restaurants/${r.id}`}
       data-testid="restaurant-row"
+      onClick={onOpen ? (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); onOpen(r.id); } : undefined}
       onMouseEnter={() => onHover?.(r.id)}
       onMouseLeave={() => onHover?.(null)}
       style={{ animationDelay: `${Math.min(index, 12) * 30}ms` }}

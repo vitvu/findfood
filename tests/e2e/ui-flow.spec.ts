@@ -15,8 +15,11 @@ test("lọc → xem quán → viết review → hỏi chatbot", async ({ page })
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText("Cafe Góc Học");
 
-  // Xem chi tiết quán
+  // Bấm quán → panel chi tiết kiểu Google Maps ngay trên bản đồ
   await rows.first().click();
+  await expect(page.getByTestId("sheet-name")).toHaveText("Cafe Góc Học");
+  // Mở trang quán đầy đủ
+  await page.getByRole("link", { name: "Trang quán" }).click();
   await expect(page.getByTestId("restaurant-name")).toHaveText("Cafe Góc Học");
   await expect(page.getByTestId("avg-price")).toContainText("45.000");
 

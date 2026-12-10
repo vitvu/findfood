@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Layers, Map as MapIcon } from "lucide-react";
 import * as maplibregl from "maplibre-gl";
 import type { RestaurantSummary } from "@/lib/types";
 import { SCHOOL } from "@/lib/restaurants";
@@ -12,7 +13,7 @@ import { CUISINE_ICONS } from "./icons";
 function pinIcon(r: RestaurantSummary): string {
   let { kind } = cuisineInfo(r.cuisine);
   if (kind === "other") kind = cuisineInfo(r.name).kind;
-  return renderToStaticMarkup(createElement(CUISINE_ICONS[kind], { size: 14, strokeWidth: 2.25, "aria-hidden": true }));
+  return renderToStaticMarkup(createElement(CUISINE_ICONS[kind], { size: 18, strokeWidth: 2.25, "aria-hidden": true }));
 }
 
 // MapLibre v6 chạy phần xử lý tile trong web worker (file riêng). Bundler không xuất file này,
@@ -102,7 +103,7 @@ function circle(lng: number, lat: number, radiusM: number, steps = 64) {
 }
 
 const PIN =
-  "pin-in cursor-pointer select-none whitespace-nowrap flex items-center gap-1 rounded-full p-1.5 text-[12px] [&>span]:pr-1 font-semibold shadow-[var(--shadow-pin)] ring-2 ring-white transition-transform";
+  "pin-in cursor-pointer select-none whitespace-nowrap flex items-center gap-1 rounded-full p-2 text-[13px] [&>span]:pr-1.5 font-semibold shadow-[var(--shadow-pin)] ring-2 ring-white transition-transform";
 
 interface Props {
   restaurants: RestaurantSummary[];
@@ -121,6 +122,8 @@ export default function MapView({ restaurants, selectedId, focusId, onSelect, ce
   const map = useRef<maplibregl.Map | null>(null);
   // el = phần tử con để style; KHÔNG đổi className của phần tử gốc (MapLibre cần class maplibregl-marker).
   const markers = useRef<Map<string, { marker: maplibregl.Marker; el: HTMLDivElement }>>(new Map());
+  const [ready, setReady] = useState(false);
+  const [satellite, setSatellite] = useState(false);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
@@ -133,6 +136,15 @@ export default function MapView({ restaurants, selectedId, focusId, onSelect, ce
     if (interactive) m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     m.on("load", () => {
       recolorMap(m);
+      // Ảnh vệ tinh Esri World Imagery (miễn phí, ghi nguồn). Chèn dưới lớp chữ đầu tiên để giữ tên đường.
+      const firstLabel = m.getStyle().layers.find((l) => l.type === "symbol")?.id;
+      m.addSource("satellite", {
+        type: "raster", tileSize: 256, maxzoom: 19,
+        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+        attribution: "Ảnh vệ tinh © Esri, Maxar, Earthstar Geographics",
+      });
+      m.addLayer({ id: "satellite", type: "raster", source: "satellite", layout: { visibility: "none" } }, firstLabel);
+      setReady(true);
       if (!showRadius) return;
       m.addSource("radius", { type: "geojson", data: circle(SCHOOL.lng, SCHOOL.lat, 1000) });
       m.addLayer({ id: "radius-fill", type: "fill", source: "radius", paint: { "fill-color": "#ff6b1a", "fill-opacity": 0.05 } });
@@ -148,6 +160,19 @@ export default function MapView({ restaurants, selectedId, focusId, onSelect, ce
     return () => { ms.clear(); m.remove(); map.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Bật/tắt vệ tinh; chữ trên ảnh vệ tinh đổi sang trắng viền tối cho dễ đọc
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    m.setLayoutProperty("satellite", "visibility", satellite ? "visible" : "none");
+    if (!satellite) { recolorMap(m); return; } // trả lại màu chữ bản đồ thường
+    for (const l of m.getStyle().layers) {
+      if (l.type !== "symbol" || !(l.layout && "text-field" in l.layout)) continue;
+      m.setPaintProperty(l.id, "text-color", "#FFFFFF");
+      m.setPaintProperty(l.id, "text-halo-color", "rgba(0,0,0,0.75)");
+    }
+  }, [satellite, ready]);
 
   // Đồng bộ pin với danh sách quán
   useEffect(() => {
@@ -186,5 +211,17 @@ export default function MapView({ restaurants, selectedId, focusId, onSelect, ce
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusId]);
 
-  return <div ref={box} className="size-full" data-testid="map" />;
+  return (
+    <div className="relative size-full">
+      <div ref={box} className="size-full" data-testid="map" />
+      {ready && interactive && (
+        <button type="button" onClick={() => setSatellite(!satellite)} data-testid="map-mode"
+          aria-label={satellite ? "Chuyển sang bản đồ" : "Chuyển sang vệ tinh"}
+          className="glass-strong absolute bottom-28 right-2.5 flex items-center gap-1.5 rounded-full px-3 py-2 text-caption font-semibold transition hover:scale-105">
+          {satellite ? <MapIcon className="size-4" /> : <Layers className="size-4" />}
+          {satellite ? "Bản đồ" : "Vệ tinh"}
+        </button>
+      )}
+    </div>
+  );
 }
