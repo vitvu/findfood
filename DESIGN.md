@@ -32,7 +32,7 @@ Tokens nằm trong `app/globals.css` (`@theme`, Tailwind v4 — không còn `tai
 - Viết review `/restaurants/[id]/review`, Chatbot `/chat`, Random `/random`.
 
 ## Bản đồ
-MapLibre GL + OpenFreeMap (`positron`): miễn phí, không key, ghi nguồn © OpenStreetMap. Pin cam ghi giá ("27k"), pin trắng "?" khi chưa có giá, pin đen "Greenwich" có icon mũ tốt nghiệp (SVG), vòng nét đứt 1 km.
+MapLibre GL + OpenFreeMap (`positron`): miễn phí, không key, ghi nguồn © OpenStreetMap. Ghim tròn có icon loại quán (lucide); có giá thì ghim cam kèm giá ("27k"), chưa có giá thì ghim trắng chỉ có icon, pin đen "Greenwich" có icon mũ tốt nghiệp (SVG), vòng nét đứt 1 km.
 
 ### Màu bản đồ
 Giữ style `positron`, sau sự kiện `load` tô lại bằng `setPaintProperty` (hằng `MAP_COLORS` trong `components/MapView.tsx`, vì MapLibre không đọc class Tailwind). Tươi nhưng nhạt để ghim cam và kính nổi bật:

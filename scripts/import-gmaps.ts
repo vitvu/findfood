@@ -27,7 +27,14 @@ async function main() {
     photo_url: p.photo_cover ?? p.photos?.[0] ?? null, photos: p.photos?.length ? p.photos : null,
     data_source: "google",
   }));
-  const { data, error } = await db.from("restaurants").upsert(rows, { onConflict: "google_place_id" }).select("id, google_place_id");
+  let res = await db.from("restaurants").upsert(rows, { onConflict: "google_place_id" }).select("id, google_place_id");
+  if (res.error && /photos|phone|price_text/.test(res.error.message)) {
+    // DB chưa chạy supabase/003_gmaps.sql: bỏ 3 cột mới, chạy SQL rồi import lại để bổ sung
+    console.warn("Chưa có cột photos/phone/price_text → bỏ qua 3 trường này. Chạy supabase/003_gmaps.sql rồi import lại.");
+    const slim = rows.map(({ photos: _p, phone: _ph, price_text: _pt, ...r }) => r);
+    res = await db.from("restaurants").upsert(slim, { onConflict: "google_place_id" }).select("id, google_place_id");
+  }
+  const { data, error } = res;
   if (error) throw error;
   const idOf = new Map(data.map((r) => [r.google_place_id as string, r.id as string]));
   console.log(`Đã upsert ${data.length} quán.`);

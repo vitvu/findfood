@@ -7,7 +7,9 @@ export default function Photo({ photo, name, cuisine, w = 400, className = "" }:
 }) {
   const src = photoSrc(photo, w);
   if (!src) {
-    const Icon = CUISINE_ICONS[cuisineInfo(cuisine).kind];
+    let { kind } = cuisineInfo(cuisine);
+    if (kind === "other") kind = cuisineInfo(name).kind; // chưa rõ loại → đoán từ tên quán
+    const Icon = CUISINE_ICONS[kind];
     return (
       <div className={`@container grid place-items-center bg-gradient-to-br from-primary-soft to-white text-primary ${className}`} aria-hidden title={name}>
         <Icon className="size-[38cqw] max-h-16 max-w-16" strokeWidth={1.5} />

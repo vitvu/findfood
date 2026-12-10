@@ -3,7 +3,17 @@ import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { RestaurantSummary } from "@/lib/types";
 import { SCHOOL } from "@/lib/restaurants";
-import { formatPrice } from "./format";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { cuisineInfo, formatPrice } from "./format";
+import { CUISINE_ICONS } from "./icons";
+
+/** SVG icon loại quán cho ghim (ghim là DOM thuần). Không rõ loại → đoán từ tên quán. */
+function pinIcon(r: RestaurantSummary): string {
+  let { kind } = cuisineInfo(r.cuisine);
+  if (kind === "other") kind = cuisineInfo(r.name).kind;
+  return renderToStaticMarkup(createElement(CUISINE_ICONS[kind], { size: 14, strokeWidth: 2.25, "aria-hidden": true }));
+}
 
 // MapLibre v6 chạy phần xử lý tile trong web worker (file riêng). Bundler không xuất file này,
 // nên script "copy-map-worker" chép nó vào public/ và ta trỏ tới đó.
@@ -92,7 +102,7 @@ function circle(lng: number, lat: number, radiusM: number, steps = 64) {
 }
 
 const PIN =
-  "pin-in cursor-pointer select-none whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-semibold shadow-[var(--shadow-pin)] ring-2 ring-white transition-transform";
+  "pin-in cursor-pointer select-none whitespace-nowrap flex items-center gap-1 rounded-full p-1.5 text-[12px] [&>span]:pr-1 font-semibold shadow-[var(--shadow-pin)] ring-2 ring-white transition-transform";
 
 interface Props {
   restaurants: RestaurantSummary[];
@@ -151,7 +161,7 @@ export default function MapView({ restaurants, selectedId, focusId, onSelect, ce
       const el = document.createElement("div");
       root.appendChild(el);
       root.dataset.testid = "map-pin";
-      el.textContent = r.avg_price_paid == null ? "?" : formatPrice(r.avg_price_paid);
+      el.innerHTML = pinIcon(r) + (r.avg_price_paid == null ? "" : `<span>${formatPrice(r.avg_price_paid)}</span>`);
       el.title = r.name;
       root.addEventListener("click", (e) => { e.stopPropagation(); onSelectRef.current?.(r.id); });
       const marker = new maplibregl.Marker({ element: root }).setLngLat([r.lng, r.lat]).addTo(m);
@@ -166,7 +176,7 @@ export default function MapView({ restaurants, selectedId, focusId, onSelect, ce
       const noPrice = r?.avg_price_paid == null;
       const sel = id === selectedId;
       el.parentElement!.style.zIndex = sel ? "10" : "";
-      el.className = `${PIN} ${sel ? "scale-125 bg-label text-white" : noPrice ? "bg-white text-secondary" : "bg-primary text-white"}`;
+      el.className = `${PIN} ${sel ? "scale-125 bg-label text-white" : noPrice ? "bg-white text-primary" : "bg-primary text-white"}`;
     }
   }, [selectedId, restaurants]);
 
