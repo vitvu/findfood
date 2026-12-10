@@ -1,6 +1,6 @@
 # CLAUDE.md — "Hôm nay ăn gì?" (findfood)
 
-Tài liệu này là luật chung cho cả 3 người và 3 agent Claude (A, B, C). Đọc hết trước khi code. Nếu mâu thuẫn với yêu cầu trong chat, hỏi người dùng trước khi làm.
+Đây là MỘT file duy nhất để mọi agent đọc: luật chung, hợp đồng, và chi tiết backend. Tài liệu này là luật chung cho cả 3 người và 3 agent Claude (A, B, C). Đọc hết trước khi code. Nếu mâu thuẫn với yêu cầu trong chat, hỏi người dùng trước khi làm.
 
 ## Sản phẩm
 Review quán ăn trong bán kính ~1km quanh Greenwich Hà Nội (Golden Park, 2 Phạm Văn Bạch, Cầu Giấy) và chatbot gợi ý "Hôm nay ăn gì?".
@@ -32,6 +32,121 @@ File dùng chung (`package.json`, `.env.example`, `tsconfig.json`): sửa nhỏ 
   Đổi shape response là thay đổi phá vỡ: sửa README và báo cả nhóm trước khi merge.
 - **Đơn vị:** giá bằng VND (số nguyên), khoảng cách bằng mét, giờ theo Asia/Ho_Chi_Minh, tag dùng `slug` (`o-cam`, `wifi`, `ngoi-hoc`, `an-nhanh`, `ship-truong`).
 - **Tọa độ trường:** hằng `SCHOOL` trong `lib/restaurants.ts`. Mọi nơi dùng khoảng cách lấy từ đây.
+
+## Backend chi tiết (vai B đã làm xong — A và C đọc phần này trước khi dùng API)
+Nguồn sự thật của kiểu dữ liệu: `lib/types.ts`.
+
+### Luồng dữ liệu
+```
+Google Places ──seed-places.ts──┐
+Google Form CSV ─import-form──┤→ Supabase (restaurants, reviews, tags)
+Người dùng ─POST /api/reviews─┘            │
+                                           ▼
+                        lib/queries.ts (đọc + gộp reviews/tags)
+                                           ▼
+                  lib/restaurants.ts (tính điểm, giá TB, khoảng cách, lọc)
+                                           ▼
+            GET /api/restaurants, /api/restaurants/[id]  → UI, chatbot
+```
+Mọi phép tính (điểm TB, giá TB, khoảng cách, đang mở, lọc) nằm trong `lib/restaurants.ts`, chạy ở server sau khi đọc DB. UI và chatbot không tự tính lại.
+
+### Schema (`supabase/schema.sql`)
+| Bảng | Cột chính | Ghi chú |
+|---|---|---|
+| `restaurants` | `id` uuid, `google_place_id` unique, `name`, `address`, `lat`, `lng`, `photo_url`, `google_rating` (0–5), `google_ratings_total`, `price_level` (0–4), `opening_hours` jsonb, `data_source` (`google`/`osm`/`manual`) | `photo_url` hiện lưu *photo resource name* của Google (dạng `places/.../photos/...`), chưa phải URL ảnh. Ai cần hiển thị ảnh phải dựng URL qua Places Photo API. |
+| `reviews` | `id`, `restaurant_id` → restaurants, `source` (`google`/`student`), `author_name`, `rating` 1–5, `comment`, `price_paid` (VND, 0–2.000.000, có thể null), `created_at` | Review Google: tối đa 5/quán, được xoá và nạp lại mỗi lần seed. |
+| `tags` | `id`, `slug`, `label` | 5 tag có sẵn: `o-cam` Có ổ cắm · `wifi` Có wifi · `ngoi-hoc` Ngồi học được · `an-nhanh` Ăn nhanh <15 phút · `ship-truong` Ship tới trường |
+| `restaurant_tags` | `restaurant_id`, `tag_id` | Gắn tag cho quán. **Chưa có UI hay script gắn tag** — hiện phải chèn tay trong Supabase hoặc nhờ B thêm script. |
+
+`opening_hours` có dạng `{"periods":[{"open":{"day":1,"hour":8,"minute":0},"close":{"day":1,"hour":21,"minute":0}}]}`. `day`: 0 = Chủ nhật … 6 = Thứ bảy (đúng định dạng Google).
+
+RLS: ai cũng đọc được mọi bảng; chỉ chèn được review có `source = 'student'` bằng anon key. Ghi các bảng khác phải dùng service role (chỉ trong `scripts/`).
+
+### Các phép tính (`lib/restaurants.ts`)
+| Hàm | Quy tắc |
+|---|---|
+| `averageRating(reviews, source="student")` | TB các review cùng `source`, làm tròn 1 chữ số; `null` nếu chưa có. Điểm Google lấy từ `google_rating`, không tính từ bảng reviews. |
+| `averagePricePaid(reviews)` | TB các `price_paid` > 0, làm tròn tới 1.000đ; `null` nếu không review nào có giá. |
+| `haversineMeters(a, b)` | Khoảng cách đường chim bay, mét. Không phải quãng đường đi bộ. |
+| `isOpenNow(hours, now)` | Giờ theo UTC+7. `null` = không có dữ liệu giờ. Hỗ trợ quán qua nửa đêm. Thiếu `close` = mở 24/7. |
+| `filterRestaurants(list, filters)` | Xem mục 4. Sắp xếp theo khoảng cách tăng dần. |
+| `SCHOOL` | Toạ độ trường (xấp xỉ, cần kiểm tra lại). |
+
+### API
+#### `GET /api/restaurants`
+| Query | Kiểu | Ý nghĩa |
+|---|---|---|
+| `maxPrice` | số, VND | Giữ quán có `avg_price_paid <= maxPrice`. **Quán chưa có giá (`avg_price_paid = null`) vẫn được giữ** vì chưa biết. |
+| `maxDistance` | số, mét | Khoảng cách từ trường. |
+| `q` | chuỗi | Tìm trong tên + địa chỉ, không phân biệt dấu/hoa thường (`com rang` khớp `Cơm rang`). |
+| `tags` | `wifi,o-cam` | Quán phải có **đủ mọi** tag. |
+| `openNow` | `true` | Chỉ quán chắc chắn đang mở. Quán không rõ giờ bị loại. |
+
+Giá trị sai (chữ, số âm) bị bỏ qua như không truyền, không báo lỗi.
+
+Response 200:
+```json
+{
+  "count": 1,
+  "restaurants": [{
+    "id": "11111111-1111-4111-8111-111111111111",
+    "name": "Cơm rang Cô Lan",
+    "address": "Ngõ 52 Phạm Văn Bạch, Cầu Giấy",
+    "lat": 21.0341, "lng": 105.7885,
+    "google_rating": 4.1, "google_ratings_total": 86, "price_level": 1,
+    "student_rating": 4.5, "student_review_count": 2,
+    "avg_price_paid": 27000,
+    "distance_m": 98, "open_now": true,
+    "tags": ["an-nhanh", "ship-truong"]
+  }]
+}
+```
+Danh sách **không** kèm `reviews`. Lỗi: `500 { "error": "..." }`.
+
+#### `GET /api/restaurants/[id]`
+Cùng shape `RestaurantSummary` như trên nhưng **có** `reviews` (cả Google và sinh viên, phân biệt bằng `source`). `404 { "error": "Không tìm thấy quán" }` nếu không có.
+
+#### `POST /api/reviews`
+```json
+{ "restaurant_id": "<uuid>", "rating": 4, "comment": "Ngon", "price_paid": 30000, "author_name": "Minh" }
+```
+- Bắt buộc: `restaurant_id` (uuid), `rating` (số nguyên 1–5).
+- Tuỳ chọn: `comment` (tối đa 1000 ký tự), `price_paid` (số nguyên VND 0–2.000.000), `author_name` (tối đa 60 ký tự, mặc định "Sinh viên Greenwich").
+- Server luôn ép `source = "student"`, kể cả khi client gửi `google`.
+- `201` + review vừa tạo · `400 { "error": "..." }` dữ liệu sai · `500` lỗi DB.
+- Chưa có chống spam hay đăng nhập (đồ án demo).
+
+### Dữ liệu giả cho A và C
+`lib/mock-data.ts` có 3 quán đúng shape `Restaurant`: một quán rẻ có giá, một quán cafe có tag học tập, một quán mới chưa có review hay giá (để test trạng thái rỗng). Đưa qua `filterRestaurants()` hoặc `summarize()` để có `RestaurantSummary`. Chỉ dùng cho UI và E2E, không dùng cho chatbot thật.
+
+### Dành cho chatbot (C)
+- Lấy dữ liệu bằng `fetchRestaurants()` trong `lib/queries.ts` rồi `filterRestaurants()`, không gọi lại Supabase theo kiểu riêng.
+- Có thể rút `maxPrice`, số người, tag từ câu hỏi, rồi lọc bằng `filterRestaurants` trước khi đưa cho Claude. Chỉ đưa Claude danh sách đã lọc (kèm `avg_price_paid`, `student_rating`, tag, vài review) để nó không bịa quán.
+- `avg_price_paid` có thể `null`: chatbot phải nói "chưa có giá thực tế", không tự đoán.
+- `price_level` của Google chỉ là mức 0–4, không phải tiền.
+
+### Dành cho UI (A)
+- Hiển thị cạnh nhau `google_rating` và `student_rating`; `student_rating = null` → "Chưa có đánh giá sinh viên".
+- `distance_m` là mét: ≥1000 nên hiện dạng "1,2 km".
+- `open_now = null` → không hiện nhãn mở/đóng, đừng coi là đóng.
+- Giá hiển thị dạng "27k" hoặc "27.000đ"; `avg_price_paid = null` → "Chưa có giá".
+- Ghi nguồn "Google Maps" cạnh điểm và review Google.
+
+### Chạy và kiểm tra
+```bash
+npm test               # unit (tests/unit) + API (tests/api), mock Supabase
+npx tsc --noEmit
+npm run seed:places    # cần GOOGLE_PLACES_API_KEY + SUPABASE_SERVICE_ROLE_KEY
+npm run import:form -- form.csv
+```
+Seed chạy lại nhiều lần không trùng quán (upsert theo `google_place_id`) và nạp lại review Google. Import Form khớp quán theo **tên chính xác** (không phân biệt hoa thường); dòng không khớp bị bỏ qua và in cảnh báo.
+
+### Giới hạn đã biết
+- Toạ độ `SCHOOL` là ước chừng.
+- Seed xin `places.reviews` ngay trong Nearby Search; chưa chạy thử với key thật.
+- Nearby Search tối đa 20 quán/lần; script gọi 4 nhóm loại rồi gộp, có thể vẫn sót quán.
+- Lọc và tính điểm làm trong bộ nhớ sau khi đọc cả bảng: đủ cho vài chục đến vài trăm quán.
+- Chưa có phân trang, chưa có script gắn tag, chưa có test chạy với Supabase thật.
 
 ## Luật cứng
 1. Key và secret chỉ ở `.env.local`, không commit, không in ra log. `SUPABASE_SERVICE_ROLE_KEY` chỉ dùng trong `scripts/` và code server, không bao giờ import vào code chạy ở trình duyệt.
