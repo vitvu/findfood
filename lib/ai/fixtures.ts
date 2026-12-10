@@ -23,13 +23,19 @@ export const MOCK_RESTAURANTS: RestaurantSummary[] = [
     avg_price_paid: null, distance_m: 200, open_now: null, tags: [] },
 ];
 
-/** Bộ lọc tạm, chỉ để test. Bản thật là filterRestaurants() của B. */
-export const mockSource: RestaurantSource = async (f: RestaurantFilters) =>
-  MOCK_RESTAURANTS.filter(
-    (r) =>
-      (f.maxPrice === undefined || r.avg_price_paid === null || r.avg_price_paid <= f.maxPrice) &&
-      (f.maxDistance === undefined || r.distance_m <= f.maxDistance) &&
-      (!f.q || normalizeVi(`${r.name} ${r.address ?? ""}`).includes(normalizeVi(f.q))) &&
-      (!f.tags?.length || f.tags.every((t) => (r.tags ?? []).includes(t))) &&
-      (!f.openNow || r.open_now === true),
-  ).sort((a, b) => a.distance_m - b.distance_m);
+/** Bộ lọc tạm trên một danh sách cố định, chỉ để test/eval. Giống filterRestaurants() của B: q tìm trong tên + cuisine, không tìm địa chỉ. */
+export function createFixtureSource(list: RestaurantSummary[]): RestaurantSource {
+  return async (f: RestaurantFilters) =>
+    list
+      .filter(
+        (r) =>
+          (f.maxPrice === undefined || r.avg_price_paid === null || r.avg_price_paid <= f.maxPrice) &&
+          (f.maxDistance === undefined || r.distance_m <= f.maxDistance) &&
+          (!f.q || normalizeVi(`${r.name} ${r.cuisine ?? ""}`).includes(normalizeVi(f.q))) &&
+          (!f.tags?.length || f.tags.every((t) => (r.tags ?? []).includes(t))) &&
+          (!f.openNow || r.open_now === true),
+      )
+      .sort((a, b) => a.distance_m - b.distance_m);
+}
+
+export const mockSource: RestaurantSource = createFixtureSource(MOCK_RESTAURANTS);
