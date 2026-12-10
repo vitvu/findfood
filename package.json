@@ -11,12 +11,18 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2",
+    "maplibre-gl": "^6.21.0",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "latest",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
     "tsx": "latest",
     "typescript": "latest",
     "vitest": "latest"
