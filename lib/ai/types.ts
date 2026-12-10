@@ -20,6 +20,14 @@ export interface ChatSuggestion {
   distance_m: number;
   student_rating: number | null;
   google_rating: number | null;
+  /** Thêm để UI vẽ card quán (tuỳ chọn, đều lấy từ DB). */
+  google_ratings_total?: number | null;
+  photo_url?: string | null;
+  cuisine?: string | null;
+  address?: string | null;
+  open_now?: boolean | null;
+  lat?: number;
+  lng?: number;
 }
 
 export interface ChatResponse {

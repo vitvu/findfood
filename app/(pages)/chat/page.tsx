@@ -1,9 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { askChat, type ChatSuggestion } from "@/components/data";
-import { formatDistance } from "@/components/format";
-import { StarIcon } from "@/components/icons";
+import ChatPlaceCard from "@/components/ChatPlaceCard";
 import { Bot, SendHorizontal } from "lucide-react";
 
 interface Msg { role: "user" | "assistant"; content: string; suggestions?: ChatSuggestion[]; relaxed?: boolean }
@@ -53,19 +51,8 @@ export default function ChatPage() {
                     <div className="rounded-3xl rounded-bl-md bg-white/90 px-4 py-2.5 text-body ring-1 ring-line" data-testid="bot-reply">{m.content}</div>
                     {m.relaxed && <p className="text-caption text-secondary">Không có quán khớp hết điều kiện, mình đã nới bớt.</p>}
                     {!!m.suggestions?.length && (
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        {m.suggestions.map((s) => (
-                          <Link key={s.restaurant_id} href={`/restaurants/${s.restaurant_id}`} data-testid="chat-suggestion"
-                            className="animate-pop rounded-card bg-white/90 p-3 ring-1 ring-line transition hover:-translate-y-0.5 hover:ring-primary/40">
-                            <div className="text-body font-semibold">{s.name}</div>
-                            <div className="text-caption">
-                              <span className={s.avg_price_paid == null ? "text-tertiary" : "font-semibold text-primary"}>{s.price_text}</span>
-                              <span className="text-secondary"> · {formatDistance(s.distance_m)}</span>
-                              {s.student_rating != null && <span className="inline-flex items-center gap-0.5 text-success"> · <StarIcon className="size-3" />{s.student_rating} SV</span>}
-                            </div>
-                            <p className="mt-1 text-caption text-secondary">{s.reason}</p>
-                          </Link>
-                        ))}
+                      <div className="grid gap-2">
+                        {m.suggestions.map((sg, k) => <ChatPlaceCard key={sg.restaurant_id} s={sg} index={k} />)}
                       </div>
                     )}
                   </div>

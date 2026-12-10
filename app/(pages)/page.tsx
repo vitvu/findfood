@@ -34,6 +34,12 @@ export default function ExplorePage() {
 
   useEffect(() => { const t = setTimeout(() => setDebouncedQ(q), 250); return () => clearTimeout(t); }, [q]);
 
+  // /?place=<id> (từ chatbot) → mở panel quán đó khi danh sách đã tải
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("place");
+    if (id) setSelected(id);
+  }, []);
+
   const filters: RestaurantFilters = useMemo(
     () => ({ q: debouncedQ || undefined, maxPrice, maxDistance, openNow: openNow || undefined, tags: tags.length ? tags : undefined }),
     [debouncedQ, maxPrice, maxDistance, openNow, tags],

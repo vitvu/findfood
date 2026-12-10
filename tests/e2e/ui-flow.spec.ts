@@ -41,7 +41,7 @@ test("lọc → xem quán → viết review → hỏi chatbot", async ({ page })
   await page.getByTestId("chat-input").press("Enter");
   const cards = page.getByTestId("chat-suggestion");
   await expect(cards.first()).toBeVisible();
-  for (const text of await cards.allTextContents()) expect(text).toMatch(/đ|chưa có giá/);
+  for (const text of await cards.allTextContents()) expect(text).toMatch(/~\d+k|Chưa có giá/i);
 });
 
 test("vòng quay chọn ra một quán", async ({ page }) => {

@@ -74,8 +74,13 @@ describe("recommend (có model)", () => {
       },
     };
     const r = await recommend({ message: "ăn gì" }, { source: mockSource, model });
-    expect(r.suggestions.map((s) => s.restaurant_id)).toEqual([real.id]);
+    const ids = r.suggestions.map((s) => s.restaurant_id);
+    expect(ids).not.toContain("khong-ton-tai");
+    expect(ids[0]).toBe(real.id); // quán model chọn đứng đầu
     expect(r.suggestions[0].avg_price_paid).toBe(real.avg_price_paid);
+    // chỉ còn 1 quán hợp lệ → bổ sung 1 quán thật trong DB để có lựa chọn
+    expect(ids).toHaveLength(2);
+    expect(MOCK_RESTAURANTS.map((m) => m.id)).toContain(ids[1]);
   });
 
   it("model lỗi → fallback luật, vẫn trả kết quả", async () => {
