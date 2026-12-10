@@ -3,11 +3,13 @@ import { parseChatRequest } from "@/lib/ai/validate-request";
 import { allowRequest } from "@/lib/ai/rate-limit";
 import { mockSource } from "@/lib/ai/fixtures";
 import type { RestaurantSource } from "@/lib/ai/data";
+import { selectModel } from "@/lib/ai/select-model";
 
 // TODO(C): khi B push lib/queries.ts + lib/restaurants.ts, đổi thành:
 //   const source: RestaurantSource = async (f) => filterRestaurants(await fetchRestaurants(), f);
 // Hiện tạm dùng dữ liệu giả để A nối UI.
 const source: RestaurantSource = mockSource;
+const model = selectModel();
 
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
@@ -26,7 +28,7 @@ export async function POST(req: Request) {
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
 
   try {
-    const result = await recommend(parsed.value, { source });
+    const result = await recommend(parsed.value, { source, model });
     return Response.json(result);
   } catch (err) {
     console.error("[chat] lỗi:", err instanceof Error ? err.message : err);
