@@ -32,6 +32,8 @@ export interface Restaurant {
   opening_hours: { periods: OpeningPeriod[] } | null;
   reviews?: Review[];
   tags?: string[]; // slug
+  data_source?: "google" | "osm" | "manual" | "user";
+  added_by?: string | null; // tên người thêm, khi data_source = "user"
 }
 
 export interface RestaurantSummary extends Restaurant {

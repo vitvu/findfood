@@ -103,6 +103,17 @@ Response 200:
 ```
 Danh sách **không** kèm `reviews`. Lỗi: `500 { "error": "..." }`.
 
+#### `POST /api/restaurants` — sinh viên thêm quán chưa có trên bản đồ
+```json
+{ "name": "Bún bò cô Hà", "lat": 21.0345, "lng": 105.788, "address": "Ngõ 20 Duy Tân", "cuisine": "bún", "opening_hours": "06:00-14:00", "added_by": "Lan" }
+```
+- Bắt buộc: `name` (2–100 ký tự), `lat`, `lng` (số; UI cho chọn điểm trên bản đồ). Quán phải cách trường ≤ 1500m.
+- Tuỳ chọn: `address`, `cuisine`, `opening_hours` (cú pháp OSM: `06:00-14:00`, `Mo-Fr 07:00-21:00; Sa,Su 08:00-22:00`), `added_by` (mặc định "Sinh viên Greenwich").
+- Quán **hiện ngay** cho mọi người, `data_source = "user"`, kèm `added_by` → UI nên gắn nhãn "Sinh viên thêm".
+- `201` + quán mới · `400 { error }` dữ liệu sai · **`409 { error, existing: { id, name } }`** nếu đã có quán cùng tên (bỏ dấu/hoa) cách < 150m → UI mở quán cũ thay vì tạo mới.
+- Giá và điểm không gửi ở đây: sau khi tạo, UI gọi `POST /api/reviews` với `id` vừa nhận.
+- RLS (`supabase/004_user_restaurants.sql`) chặn cả khi gọi thẳng Supabase bằng anon key: chỉ nguồn `user`, không giả điểm Google/id OSM, trong khung ~1,5km quanh trường.
+
 #### `GET /api/restaurants/[id]`
 Cùng shape `RestaurantSummary` như trên nhưng **có** `reviews` (cả Google và sinh viên, phân biệt bằng `source`). `404 { "error": "Không tìm thấy quán" }` nếu không có.
 
@@ -154,6 +165,7 @@ Seed chạy lại nhiều lần không trùng quán (upsert theo `google_place_i
 ### Nguồn dữ liệu hiện tại: OpenStreetMap (đã chốt, không dùng Google)
 - Nhóm **không dùng Google Places** (cần thẻ/billing). Quán lấy từ OpenStreetMap qua Overpass API: miễn phí, không key. Lệnh: `npm run seed:osm` (upsert theo `osm_id`, chạy lại không trùng).
 - Supabase project: `findfood` (ref `qrwfcbkfnpjcdjtuanlc`, Singapore). Đã chạy `schema.sql` + `002_osm.sql`, đã seed **105 quán**. Xin URL + anon key từ B qua tin nhắn riêng.
+- Đã chạy `004_user_restaurants.sql`: `data_source` thêm giá trị `user`, cột `added_by`, policy cho anon thêm quán.
 - Cột thêm (`supabase/002_osm.sql`): `osm_id` ("node/123"), `cuisine` (vd `vietnamese;noodle`, ~50% quán có).
 - Với quán OSM: `google_rating`, `google_ratings_total`, `price_level`, `photo_url` đều **null/0**. UI ẩn phần điểm Google và dùng ảnh mặc định; chỉ ~13% quán có giờ mở cửa (`open_now = null` với phần còn lại).
 - Điểm và giá **chỉ đến từ review sinh viên** (Google Form + app) → đây là giá trị chính của app.

@@ -72,7 +72,7 @@ export function summarize(r: Restaurant, now: Date = new Date()): RestaurantSumm
   };
 }
 
-const norm = (s: string) =>
+export const norm = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").toLowerCase();
 
 export function filterRestaurants(
