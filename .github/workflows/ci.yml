@@ -27,5 +27,7 @@ jobs:
         run: npx tsc --noEmit
       - name: Unit + API (Vitest)
         run: npm test
+      - name: Cài trình duyệt cho E2E giao diện
+        run: npx playwright install --with-deps chromium
       - name: E2E (Playwright, AI mock)
         run: npm run test:e2e
