@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { askChat, type ChatSuggestion } from "@/components/data";
 import { formatDistance } from "@/components/format";
+import { StarIcon } from "@/components/icons";
+import { Bot, SendHorizontal } from "lucide-react";
 
 interface Msg { role: "user" | "assistant"; content: string; suggestions?: ChatSuggestion[]; relaxed?: boolean }
 
@@ -39,7 +41,7 @@ export default function ChatPage() {
     <main className="mx-auto flex h-dvh max-w-3xl flex-col px-4 pb-4 pt-24">
       <div className="animate-fade-up glass flex min-h-0 flex-1 flex-col rounded-panel">
         <div className="border-b border-line px-6 py-4">
-          <h1 className="text-section font-bold">Hôm nay ăn gì? 🤖</h1>
+          <h1 className="flex items-center gap-2 text-section font-bold"><span className="grid size-8 place-items-center rounded-full bg-primary-soft text-primary"><Bot className="size-5" /></span>Hôm nay ăn gì?</h1>
           <p className="text-caption text-secondary">Chỉ gợi ý quán có trong dữ liệu findfood, kèm giá thực tế.</p>
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5" data-testid="chat-log">
@@ -59,7 +61,7 @@ export default function ChatPage() {
                             <div className="text-caption">
                               <span className={s.avg_price_paid == null ? "text-tertiary" : "font-semibold text-primary"}>{s.price_text}</span>
                               <span className="text-secondary"> · {formatDistance(s.distance_m)}</span>
-                              {s.student_rating != null && <span className="text-success"> · ★ {s.student_rating} SV</span>}
+                              {s.student_rating != null && <span className="inline-flex items-center gap-0.5 text-success"> · <StarIcon className="size-3" />{s.student_rating} SV</span>}
                             </div>
                             <p className="mt-1 text-caption text-secondary">{s.reason}</p>
                           </Link>
@@ -92,7 +94,7 @@ export default function ChatPage() {
               placeholder="vd: Còn 30k, nghỉ trưa 20 phút…"
               className="flex-1 rounded-full bg-white/90 px-5 py-3 text-body outline-none ring-1 ring-line focus:ring-primary/50" />
             <button type="submit" disabled={busy || !input.trim()} data-testid="chat-send"
-              className="rounded-full bg-primary px-6 text-body font-semibold text-white hover:bg-primary-strong disabled:opacity-50">Gửi</button>
+              className="rounded-full bg-primary px-6 text-body font-semibold text-white hover:bg-primary-strong disabled:opacity-50" aria-label="Gửi"><SendHorizontal className="size-5" /></button>
           </form>
         </div>
       </div>

@@ -6,6 +6,7 @@ import { getRestaurants } from "@/components/data";
 import RatingPair from "@/components/RatingPair";
 import Photo from "@/components/Photo";
 import { formatDistance, formatPrice } from "@/components/format";
+import { ArrowRight, Dices } from "lucide-react";
 
 const BUDGETS = [undefined, 30000, 40000, 50000];
 
@@ -61,12 +62,12 @@ export default function RandomPage() {
                 <span className="text-secondary"> · {formatDistance(current.distance_m)}</span>
               </div>
               {!spinning && (
-                <Link href={`/restaurants/${current.id}`} className="mt-2 inline-block text-caption font-semibold text-primary hover:underline">Xem quán →</Link>
+                <Link href={`/restaurants/${current.id}`} className="mt-2 inline-flex items-center gap-1 text-caption font-semibold text-primary hover:underline">Xem quán <ArrowRight className="size-3.5" /></Link>
               )}
             </div>
           </div>
         ) : (
-          <div className="py-8 text-5xl" aria-hidden>🎲</div>
+          <div className="grid place-items-center py-8 text-primary" aria-hidden><Dices className="size-14" strokeWidth={1.5} /></div>
         )}
       </div>
 

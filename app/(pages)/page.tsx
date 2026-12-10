@@ -9,6 +9,7 @@ import RatingPair from "@/components/RatingPair";
 import TagChip from "@/components/TagChip";
 import Photo from "@/components/Photo";
 import { formatDistance, formatPrice } from "@/components/format";
+import { ArrowRight, MessageCircle, Search, X } from "lucide-react";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 
@@ -67,7 +68,7 @@ export default function ExplorePage() {
             <p className="text-caption text-secondary">Quán quanh Greenwich, giá thực tế do sinh viên nhập</p>
           </div>
           <label className="flex items-center gap-2 rounded-full bg-white/80 px-4 py-2.5 ring-1 ring-line focus-within:ring-primary/50">
-            <span aria-hidden className="text-secondary">🔍</span>
+            <Search className="size-4 shrink-0 text-secondary" aria-hidden />
             <input
               data-testid="search-input"
               value={q}
@@ -124,22 +125,22 @@ export default function ExplorePage() {
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
               <div className="truncate text-body font-semibold">{sel.name}</div>
-              <button type="button" aria-label="Đóng" className="text-tertiary hover:text-label" onClick={() => setSelected(null)}>✕</button>
+              <button type="button" aria-label="Đóng" className="text-tertiary hover:text-label" onClick={() => setSelected(null)}><X className="size-4" /></button>
             </div>
             <RatingPair r={sel} />
             <div className="mt-1 text-caption">
               <span className="font-semibold text-primary">{sel.avg_price_paid == null ? "Chưa có giá" : `~${formatPrice(sel.avg_price_paid)}`}</span>
               <span className="text-secondary"> · {formatDistance(sel.distance_m)}</span>
             </div>
-            <Link href={`/restaurants/${sel.id}`} className="mt-2 inline-block rounded-full bg-primary px-4 py-1.5 text-caption font-semibold text-white hover:bg-primary-strong">
-              Xem quán →
+            <Link href={`/restaurants/${sel.id}`} className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary px-4 py-1.5 text-caption font-semibold text-white hover:bg-primary-strong">
+              Xem quán <ArrowRight className="size-3.5" />
             </Link>
           </div>
         </div>
       )}
 
-      <Link href="/chat" className="animate-fade-in glass absolute right-4 top-24 transition hover:scale-[1.03] rounded-full px-4 py-2.5 text-body font-medium hover:bg-white/90">
-        💬 Còn 25k, 4 đứa? <span className="text-primary">Hỏi chatbot →</span>
+      <Link href="/chat" className="animate-fade-in glass absolute right-4 top-24 flex items-center gap-2 transition hover:scale-[1.03] rounded-full px-4 py-2.5 text-body font-medium hover:bg-white/90">
+        <MessageCircle className="size-4 text-primary" />Còn 25k, 4 đứa? <span className="inline-flex items-center gap-1 text-primary">Hỏi chatbot <ArrowRight className="size-4" /></span>
       </Link>
     </main>
   );

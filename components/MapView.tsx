@@ -1,10 +1,17 @@
 "use client";
 import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
 import type { RestaurantSummary } from "@/lib/types";
 import { SCHOOL } from "@/lib/restaurants";
 import { formatPrice } from "./format";
+
+// MapLibre v6 chạy phần xử lý tile trong web worker (file riêng). Bundler không xuất file này,
+// nên script "copy-map-worker" chép nó vào public/ và ta trỏ tới đó.
+maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
+
+// Icon mũ tốt nghiệp (lucide GraduationCap) cho pin trường — pin là DOM thuần nên dùng SVG chuỗi.
+const CAP_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>';
 
 // OpenFreeMap: tile vector miễn phí, không cần key, dữ liệu © OpenStreetMap.
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
@@ -38,6 +45,7 @@ interface Props {
 export default function MapView({ restaurants, selectedId, focusId, onSelect, center = SCHOOL, zoom = 15, interactive = true, showRadius = true }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
+  // el = phần tử con để style; KHÔNG đổi className của phần tử gốc (MapLibre cần class maplibregl-marker).
   const markers = useRef<Map<string, { marker: maplibregl.Marker; el: HTMLDivElement }>>(new Map());
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
@@ -57,7 +65,8 @@ export default function MapView({ restaurants, selectedId, focusId, onSelect, ce
     });
     const school = document.createElement("div");
     school.className = "rounded-full bg-label px-3 py-1.5 text-[12px] font-semibold text-white ring-2 ring-white shadow-[var(--shadow-pin)]";
-    school.textContent = "🎓 Greenwich";
+    school.classList.add("flex", "items-center", "gap-1.5");
+    school.innerHTML = `${CAP_SVG}<span>Greenwich</span>`;
     new maplibregl.Marker({ element: school }).setLngLat([SCHOOL.lng, SCHOOL.lat]).addTo(m);
     map.current = m;
     const ms = markers.current;
@@ -73,12 +82,14 @@ export default function MapView({ restaurants, selectedId, focusId, onSelect, ce
     for (const [id, { marker }] of markers.current) if (!keep.has(id)) { marker.remove(); markers.current.delete(id); }
     for (const r of restaurants) {
       if (markers.current.has(r.id)) continue;
+      const root = document.createElement("div");
       const el = document.createElement("div");
-      el.dataset.testid = "map-pin";
+      root.appendChild(el);
+      root.dataset.testid = "map-pin";
       el.textContent = r.avg_price_paid == null ? "?" : formatPrice(r.avg_price_paid);
       el.title = r.name;
-      el.addEventListener("click", (e) => { e.stopPropagation(); onSelectRef.current?.(r.id); });
-      const marker = new maplibregl.Marker({ element: el }).setLngLat([r.lng, r.lat]).addTo(m);
+      root.addEventListener("click", (e) => { e.stopPropagation(); onSelectRef.current?.(r.id); });
+      const marker = new maplibregl.Marker({ element: root }).setLngLat([r.lng, r.lat]).addTo(m);
       markers.current.set(r.id, { marker, el });
     }
   }, [restaurants]);
@@ -89,7 +100,8 @@ export default function MapView({ restaurants, selectedId, focusId, onSelect, ce
       const r = restaurants.find((x) => x.id === id);
       const noPrice = r?.avg_price_paid == null;
       const sel = id === selectedId;
-      el.className = `${PIN} ${sel ? "!scale-125 bg-label text-white z-10" : noPrice ? "bg-white text-secondary" : "bg-primary text-white"}`;
+      el.parentElement!.style.zIndex = sel ? "10" : "";
+      el.className = `${PIN} ${sel ? "scale-125 bg-label text-white" : noPrice ? "bg-white text-secondary" : "bg-primary text-white"}`;
     }
   }, [selectedId, restaurants]);
 

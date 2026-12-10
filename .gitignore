@@ -9,3 +9,4 @@ playwright-report
 .open-next
 .wrangler
 .dev.vars*
+public/maplibre-gl-worker.mjs

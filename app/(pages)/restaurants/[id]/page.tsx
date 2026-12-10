@@ -9,6 +9,7 @@ import TagChip from "@/components/TagChip";
 import Photo from "@/components/Photo";
 import ReviewItem from "@/components/ReviewItem";
 import { formatDistance, formatPriceLong } from "@/components/format";
+import { ArrowLeft, ExternalLink, PenLine } from "lucide-react";
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 
@@ -29,7 +30,7 @@ export default function RestaurantPage() {
 
   return (
     <Shell>
-      <Link href="/" className="mb-4 inline-flex items-center gap-1 text-body text-secondary hover:text-label">← Khám phá</Link>
+      <Link href="/" className="mb-4 inline-flex items-center gap-1 text-body text-secondary hover:text-label"><ArrowLeft className="size-4" />Khám phá</Link>
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <section className="animate-fade-up glass overflow-hidden rounded-panel">
           <Photo photo={r.photo_url} name={r.name} cuisine={r.cuisine} w={1200} className="h-72 w-full" />
@@ -78,13 +79,13 @@ export default function RestaurantPage() {
 
         <aside className="animate-fade-up space-y-4 [animation-delay:120ms] lg:sticky lg:top-24 lg:self-start">
           <Link href={`/restaurants/${r.id}/review`} data-testid="write-review"
-            className="block rounded-full bg-primary py-3.5 text-center text-body font-semibold text-white shadow-[var(--shadow-glass)] transition hover:-translate-y-0.5 hover:bg-primary-strong active:scale-[0.98]">
-            ✍️ Viết review
+            className="flex items-center justify-center gap-2 rounded-full bg-primary py-3.5 text-center text-body font-semibold text-white shadow-[var(--shadow-glass)] transition hover:-translate-y-0.5 hover:bg-primary-strong active:scale-[0.98]">
+            <PenLine className="size-5" />Viết review
           </Link>
           <div className="glass overflow-hidden rounded-panel">
             <div className="h-64"><MapView restaurants={[r]} selectedId={r.id} center={r} zoom={16} showRadius={false} /></div>
-            <a href={gmaps} target="_blank" rel="noreferrer" className="block p-4 text-center text-body font-medium text-primary hover:bg-white/60">
-              Chỉ đường trên Google Maps ↗
+            <a href={gmaps} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 p-4 text-body font-medium text-primary hover:bg-white/60">
+              Chỉ đường trên Google Maps <ExternalLink className="size-4" />
             </a>
           </div>
         </aside>

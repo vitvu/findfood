@@ -6,9 +6,6 @@ export const TAG_LABELS: Record<string, string> = {
   "an-nhanh": "Ăn nhanh <15'",
   "ship-truong": "Ship tới trường",
 };
-export const TAG_ICONS: Record<string, string> = {
-  "o-cam": "🔌", wifi: "📶", "ngoi-hoc": "📚", "an-nhanh": "⚡", "ship-truong": "🛵",
-};
 
 export const tagLabel = (slug: string) => TAG_LABELS[slug] ?? slug;
 
@@ -33,20 +30,25 @@ export function photoSrc(photo: string | null, w = 400): string | null {
   return photo ? `/api/photo?name=${encodeURIComponent(photo)}&w=${w}` : null;
 }
 
-// Loại món từ OpenStreetMap (cuisine có thể "a;b"). Lấy cái đầu tiên biết được.
-const CUISINES: Record<string, [string, string]> = {
-  coffee_shop: ["☕", "Cà phê"], bubble_tea: ["🧋", "Trà sữa"], tea: ["🍵", "Trà"], ice_cream: ["🍦", "Kem"],
-  vietnamese: ["🍜", "Món Việt"], regional: ["🍲", "Món vùng miền"], breakfast: ["🥖", "Ăn sáng"],
-  korean: ["🥘", "Món Hàn"], japanese: ["🍣", "Món Nhật"], thai: ["🍛", "Món Thái"], asian: ["🥢", "Món Á"],
-  pizza: ["🍕", "Pizza"], burger: ["🍔", "Burger"], sandwich: ["🥪", "Bánh mì kẹp"], chicken: ["🍗", "Gà"],
-  seafood: ["🦐", "Hải sản"], steak_house: ["🥩", "Bít tết"], bbq: ["🔥", "Nướng"], noodle: ["🍜", "Bún, mì"],
+// Loại món từ OpenStreetMap (cuisine có thể "a;b"). Lấy cái đầu tiên biết được. Icon ở components/icons.tsx.
+export type CuisineKind =
+  | "coffee" | "bubble-tea" | "tea" | "ice-cream" | "noodle" | "breakfast" | "asian" | "pizza"
+  | "burger" | "sandwich" | "chicken" | "seafood" | "steak" | "grill" | "other";
+
+const CUISINES: Record<string, [CuisineKind, string]> = {
+  coffee_shop: ["coffee", "Cà phê"], bubble_tea: ["bubble-tea", "Trà sữa"], tea: ["tea", "Trà"], ice_cream: ["ice-cream", "Kem"],
+  vietnamese: ["noodle", "Món Việt"], regional: ["noodle", "Món vùng miền"], noodle: ["noodle", "Bún, mì"],
+  breakfast: ["breakfast", "Ăn sáng"], korean: ["asian", "Món Hàn"], japanese: ["asian", "Món Nhật"],
+  thai: ["asian", "Món Thái"], asian: ["asian", "Món Á"], pizza: ["pizza", "Pizza"], burger: ["burger", "Burger"],
+  sandwich: ["sandwich", "Bánh mì kẹp"], chicken: ["chicken", "Gà"], seafood: ["seafood", "Hải sản"],
+  steak_house: ["steak", "Bít tết"], bbq: ["grill", "Nướng"],
 };
 
-export function cuisineInfo(cuisine: string | null | undefined): { icon: string; label: string | null } {
+export function cuisineInfo(cuisine: string | null | undefined): { kind: CuisineKind; label: string | null } {
   for (const raw of (cuisine ?? "").split(";")) {
     const k = raw.trim().toLowerCase();
-    if (CUISINES[k]) return { icon: CUISINES[k][0], label: CUISINES[k][1] };
-    if (/lẩu|nướng|nhậu/i.test(raw)) return { icon: "🍢", label: "Lẩu, nướng" };
+    if (CUISINES[k]) return { kind: CUISINES[k][0], label: CUISINES[k][1] };
+    if (/lẩu|nướng|nhậu/i.test(raw)) return { kind: "grill", label: "Lẩu, nướng" };
   }
-  return { icon: "🍽️", label: null };
+  return { kind: "other", label: null };
 }

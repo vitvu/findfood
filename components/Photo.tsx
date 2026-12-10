@@ -1,4 +1,5 @@
 import { cuisineInfo, photoSrc } from "./format";
+import { CUISINE_ICONS } from "./icons";
 
 /** Ảnh quán qua /api/photo. Không có ảnh (quán từ OSM) → ô biểu tượng loại món. */
 export default function Photo({ photo, name, cuisine, w = 400, className = "" }: {
@@ -6,10 +7,10 @@ export default function Photo({ photo, name, cuisine, w = 400, className = "" }:
 }) {
   const src = photoSrc(photo, w);
   if (!src) {
-    const { icon } = cuisineInfo(cuisine);
+    const Icon = CUISINE_ICONS[cuisineInfo(cuisine).kind];
     return (
-      <div className={`grid place-items-center bg-gradient-to-br from-primary-soft to-white ${className}`} aria-hidden title={name}>
-        <span className="text-[min(2.5rem,40cqw)] drop-shadow-sm">{icon}</span>
+      <div className={`@container grid place-items-center bg-gradient-to-br from-primary-soft to-white text-primary ${className}`} aria-hidden title={name}>
+        <Icon className="size-[38cqw] max-h-16 max-w-16" strokeWidth={1.5} />
       </div>
     );
   }
