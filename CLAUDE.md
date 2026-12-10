@@ -56,7 +56,7 @@ Mọi phép tính (điểm TB, giá TB, khoảng cách, đang mở, lọc) nằm
 | `restaurants` | `id` uuid, `google_place_id` unique, `name`, `address`, `lat`, `lng`, `photo_url`, `google_rating` (0–5), `google_ratings_total`, `price_level` (0–4), `opening_hours` jsonb, `data_source` (`google`/`osm`/`manual`) | `photo_url` hiện lưu *photo resource name* của Google (dạng `places/.../photos/...`), chưa phải URL ảnh. Ai cần hiển thị ảnh phải dựng URL qua Places Photo API. |
 | `reviews` | `id`, `restaurant_id` → restaurants, `source` (`google`/`student`), `author_name`, `rating` 1–5, `comment`, `price_paid` (VND, 0–2.000.000, có thể null), `created_at` | Review Google: tối đa 5/quán, được xoá và nạp lại mỗi lần seed. |
 | `tags` | `id`, `slug`, `label` | 5 tag có sẵn: `o-cam` Có ổ cắm · `wifi` Có wifi · `ngoi-hoc` Ngồi học được · `an-nhanh` Ăn nhanh <15 phút · `ship-truong` Ship tới trường |
-| `restaurant_tags` | `restaurant_id`, `tag_id` | Gắn tag cho quán. **Chưa có UI hay script gắn tag** — hiện phải chèn tay trong Supabase hoặc nhờ B thêm script. |
+| `restaurant_tags` | `restaurant_id`, `tag_id` | Gắn tag cho quán. Gắn bằng `npm run seed:tags` từ `data/restaurant-tags.json` (tên quán → slug). |
 
 `opening_hours` có dạng `{"periods":[{"open":{"day":1,"hour":8,"minute":0},"close":{"day":1,"hour":21,"minute":0}}]}`. `day`: 0 = Chủ nhật … 6 = Thứ bảy (đúng định dạng Google).
 
@@ -146,7 +146,7 @@ Seed chạy lại nhiều lần không trùng quán (upsert theo `google_place_i
 - Seed xin `places.reviews` ngay trong Nearby Search; chưa chạy thử với key thật.
 - Nearby Search tối đa 20 quán/lần; script gọi 4 nhóm loại rồi gộp, có thể vẫn sót quán.
 - Lọc và tính điểm làm trong bộ nhớ sau khi đọc cả bảng: đủ cho vài chục đến vài trăm quán.
-- Chưa có phân trang, chưa có script gắn tag, chưa có test chạy với Supabase thật.
+- Chưa có phân trang, chưa có test chạy với Supabase thật.
 
 ## Luật cứng
 1. Key và secret chỉ ở `.env.local`, không commit, không in ra log. `SUPABASE_SERVICE_ROLE_KEY` chỉ dùng trong `scripts/` và code server, không bao giờ import vào code chạy ở trình duyệt.
@@ -184,6 +184,7 @@ npm test               # Vitest
 npx tsc --noEmit       # kiểm tra kiểu
 npm run seed:places    # B: nạp quán từ Google Places
 npm run import:form -- file.csv   # B: import review từ Google Form
+npm run seed:tags      # B: gắn tag từ data/restaurant-tags.json
 ```
 
 ## Skills (`.claude/skills/`)

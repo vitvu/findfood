@@ -6,7 +6,8 @@
     "build": "next build",
     "test": "vitest run",
     "seed:places": "tsx --env-file=.env.local scripts/seed-places.ts",
-    "import:form": "tsx --env-file=.env.local scripts/import-form-reviews.ts"
+    "import:form": "tsx --env-file=.env.local scripts/import-form-reviews.ts",
+    "seed:tags": "tsx --env-file=.env.local scripts/seed-tags.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2",
